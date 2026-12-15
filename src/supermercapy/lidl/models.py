@@ -737,8 +737,14 @@ def parse_product(
     else:
         price = selected_zone.price if selected_zone is not None else fallback
         future = ()
-    packaging = as_text(
-        as_object(as_object(value.get("price")).get("packaging")).get("text")
+    # an upcoming product has no current price, so only its future prices say how
+    # it is packed
+    packaging = (
+        (price.packaging_text if price is not None else None)
+        or as_text(
+            as_object(as_object(value.get("price")).get("packaging")).get("text")
+        )
+        or next((item.packaging_text for item in future if item.packaging_text), None)
     )
     ratings = as_object(value.get("ratings"))
     # a listing tile carries the brand at the top level; the detail moved it
@@ -753,8 +759,7 @@ def parse_product(
         ean=as_text(meta_value.get("ean")) or _first_ean(value),
         slug=_slug(as_text(value.get("canonicalPath"))),
         url=as_text(value.get("canonicalPath")),
-        pack_size_text=(price.packaging_text if price is not None else None)
-        or packaging,
+        pack_size_text=packaging,
         thumbnail=photos[0] if photos else None,
         photos=photos,
         price=price or LidlPrice(),
@@ -774,8 +779,7 @@ def parse_product(
             text for item in as_items(value.get("ians")) if (text := as_text(item))
         ),
         store_stock_id=as_text(value.get("storeStockId")),
-        packaging_text=(price.packaging_text if price is not None else None)
-        or packaging,
+        packaging_text=packaging,
         price_band_id=band.price_id if band is not None else None,
         member_price=member,
         future_prices=future,
