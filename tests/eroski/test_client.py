@@ -166,6 +166,20 @@ def test_a_smaller_page_is_cut_out_of_one_storefront_page() -> None:
     ]
 
 
+def test_a_storefront_page_over_twenty_rows_comes_back_whole() -> None:
+    fragment = read_fixture(STORE, "search.json")
+    fragment["content"] *= 7  # three tiles, so 21 rows
+
+    with replying(httpx.Response(200, json=fragment), []) as client:
+        whole = client.search_products("aceite")
+        cut = client.search_products("aceite", page_size=20)
+
+    assert len(whole.products) == 21
+    assert whole.next_cursor == "1"
+    assert len(cut.products) == 20
+    assert cut.next_cursor == "0:20"
+
+
 @pytest.mark.parametrize("cursor", ["", "x", "1:", ":2", "1:2:3", "\u0661", 3])
 def test_a_cursor_must_be_one_this_client_made(cursor: Any) -> None:
     requests: list[httpx.Request] = []

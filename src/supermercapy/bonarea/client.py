@@ -101,8 +101,9 @@ class Bonarea(BaseClient):
         """return one page of hits, sliced from the whole result set.
 
         the storefront takes no page, size or sort parameter and answers every
-        query with all of its hits at once, so a cursor walk re-requests the
-        same response; :meth:`iter_search` streams it in one request instead.
+        query with all of its hits at once, and each call requests it again.
+        the order can change between requests, so a walk by cursor can repeat or
+        skip a product; :meth:`iter_search` reads one response and avoids that.
         """
 
         if not isinstance(query, str):

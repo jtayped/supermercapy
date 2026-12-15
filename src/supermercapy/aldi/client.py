@@ -413,8 +413,9 @@ class Aldi(BaseClient):
         if response.status_code == 403 and response.url.host == _ALGOLIA_HOST:
             response.close()
             raise AuthenticationError(
-                f"{method} {url} rejected the pinned algolia key; read the current "
-                "one from the site's product-overview bundle into ALGOLIA_API_KEY",
+                f"{method} {url} rejected the pinned algolia key; "
+                "ALGOLIA_API_KEY must match the x-algolia-api-key parameter that "
+                f"a search on {SITE_URL} sends",
                 status_code=response.status_code,
             )
         super()._raise_error(response, verdict, method=method, url=url)
