@@ -17,7 +17,6 @@
         "13_7879_1.png"
       ],
       "itsOnStock": true,
-      "isAnApproximatePrice": false,
       "isGridBuyAllowed": true,
       "isValid": true,
       "javascriptPosition": 0,
@@ -53,7 +52,6 @@
         "13_7880_1.png"
       ],
       "itsOnStock": true,
-      "isAnApproximatePrice": false,
       "isGridBuyAllowed": true,
       "isValid": true,
       "javascriptPosition": 0,
@@ -89,7 +87,6 @@
         "03_78501_1.jpg"
       ],
       "itsOnStock": true,
-      "isAnApproximatePrice": false,
       "isGridBuyAllowed": true,
       "isValid": true,
       "javascriptPosition": 0,

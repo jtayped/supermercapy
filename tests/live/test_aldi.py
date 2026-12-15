@@ -5,13 +5,13 @@ record, a missing record, the overview of top-level categories, one top-level
 and one child category, the products under a category key, a bounded catalogue
 walk, the weekly offers and their sections, the balearic and canary regions
 from a postcode, and one image download. it also checks that the site's own
-bundle still carries the pinned algolia key, because a rotated key is the most
+scripts still carry the pinned algolia key, because a rotated key is the most
 likely way for this client to break. ``get_catalog`` is left out because it
 reads every record, and ``get_categories(deep=True)`` because it reads twenty
 pages.
 
-about twenty requests, half of them to algolia. neither host has shown bot
-protection or a rate limit.
+about thirty-five requests: ten to algolia, and half of them for the scripts of
+one page. neither host has shown bot protection or a rate limit.
 """
 
 from __future__ import annotations
@@ -23,12 +23,11 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 
 from supermercapy import Aldi, NotFoundError
 from supermercapy.aldi import AldiCategory, AldiProduct, AldiSearchResult, Region
-from supermercapy.aldi._constants import ALGOLIA_API_KEY, ALGOLIA_APP_ID
+from supermercapy.aldi._constants import ALGOLIA_API_KEY, ALGOLIA_APP_ID, SITE_URL
 from supermercapy.aldi.models import api_data, next_data, page_props
 from tests.conftest import read_fixture
 from tests.drift import assert_no_drift
@@ -37,6 +36,8 @@ from tests.live.conftest import RecordingTransport, live_options
 STORE = "aldi"
 QUERY = "leche"
 INDEX_PATH = "/1/indexes/an_prd_es_es_pen_products2"
+# the site's scripts build a second algolia client with this key and discard it
+UNUSED_KEY = "83df5acd172c42ab174afa4583232b5d"
 
 # what only some records carry: a brand, descriptions, a pack size, the
 # categories, a price (loose produce has none), the time-limited prices, and
@@ -299,23 +300,28 @@ def test_an_island_postcode_reads_its_own_index(
 # ------------------------------------------------------------- key, images
 
 
-def test_the_site_bundle_still_carries_the_pinned_key(
-    module_recorder: RecordingTransport,
+def test_the_site_scripts_carry_the_pinned_key_and_no_unknown_one(
+    aldi: Aldi, module_recorder: RecordingTransport
 ) -> None:
     page = module_recorder.last("/productos/lacteos-y-huevos/").response.text
-    match = re.search(
-        r'"(/_next/static/chunks/pages/product-overview/[^"]+\.js)"', page
-    )
-    assert match is not None, "the category page no longer loads its own bundle"
-    with httpx.Client(transport=module_recorder, timeout=20.0) as raw:
-        bundle = raw.get(f"https://www.aldi.es{match.group(1)}").text
+    keys: set[str] = set()
+    # every script, because the build decides which one holds the key
+    for path in re.findall(r'<script[^>]* src="([^"]*/_next/[^"]+)"', page):
+        script = aldi._request_text("GET", f"{SITE_URL}{path}")
+        keys.update(re.findall(rf'"{ALGOLIA_APP_ID}","([^"]+)"', script))
 
-    assert f'"{ALGOLIA_APP_ID}","{ALGOLIA_API_KEY}"' in bundle
+    assert keys - {UNUSED_KEY} == {ALGOLIA_API_KEY}
 
 
-def test_download_a_product_image(
-    aldi: Aldi, product: AldiProduct, tmp_path: Path
+def test_download_writes_the_image_the_store_serves(
+    aldi: Aldi,
+    product: AldiProduct,
+    module_recorder: RecordingTransport,
+    tmp_path: Path,
 ) -> None:
-    path = aldi.download(product.photos[0], tmp_path / "product.jpg")
+    path = aldi.download(product.photos[0], tmp_path / "product")
 
-    assert path.read_bytes()[:2] == b"\xff\xd8"
+    served = module_recorder.exchanges[-1].response
+    assert served.headers["content-type"].startswith("image/")
+    assert served.content
+    assert path.read_bytes() == served.content

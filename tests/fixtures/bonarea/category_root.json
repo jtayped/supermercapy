@@ -17,7 +17,6 @@
         "P13_0160_1.png"
       ],
       "itsOnStock": true,
-      "isAnApproximatePrice": false,
       "isGridBuyAllowed": true,
       "isValid": true,
       "javascriptPosition": 0,
@@ -70,7 +69,6 @@
         "13_0089562_1.png"
       ],
       "itsOnStock": true,
-      "isAnApproximatePrice": false,
       "idAgrupacio": "AA*13*0001",
       "isGridBuyAllowed": false,
       "isValid": true,
