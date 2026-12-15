@@ -29,6 +29,9 @@
     ],
     "caracteristiques": [
       {
+        "descripcio": "PES_VARIABLE"
+      },
+      {
         "descripcio": "GARANTIA_BONAREA"
       },
       {
@@ -57,7 +60,6 @@
     ],
     "itsOnStock": true,
     "comeStockData": null,
-    "isAnApproximatePrice": false,
     "idAgrupacio": null,
     "isGridBuyAllowed": true,
     "isValid": true,

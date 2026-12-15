@@ -102,7 +102,7 @@ def test_a_product_maps_every_documented_field() -> None:
     assert product.family_name == "Carnes y huevos"
     assert product.is_new is False
     assert product.is_sponsored is False
-    assert product.is_variable_weight is False
+    assert product.is_variable_weight is True
     assert product.requires_age_check is False
     assert product.variants == ()
 
@@ -336,6 +336,17 @@ def test_a_price_drop_badge_is_the_only_discount_signal() -> None:
     assert product.has(Characteristic.PRICE_DROP)
 
 
+def test_the_variable_weight_badge_marks_an_approximate_price() -> None:
+    weighed = parse_product(article())
+    packaged = parse_product(article("product_packaged.json"))
+
+    assert weighed.has(Characteristic.VARIABLE_WEIGHT)
+    assert weighed.is_variable_weight is True
+    assert weighed.price.is_approximate is True
+    assert packaged.is_variable_weight is False
+    assert packaged.price.is_approximate is False
+
+
 # ---------------------------------------------------------------- availability
 
 
@@ -551,6 +562,7 @@ def test_badges_are_catalan_constants_in_both_locales() -> None:
 
     assert spanish.characteristics == catalan.characteristics
     assert spanish.characteristics == (
+        "PES_VARIABLE",
         "GARANTIA_BONAREA",
         "BONAREA",
         "BENESTAR_ANIMAL_AENOR",
