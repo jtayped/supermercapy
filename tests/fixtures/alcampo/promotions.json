@@ -1,69 +1,8 @@
 {
   "productGroups": [
     {
-      "type": "ON_OFFER",
-      "name": "fop.headertitle.onoffer",
+      "type": "on_offer",
       "decoratedProducts": [
-        {
-          "productId": "ac0f9237-8b55-4040-a331-201cf2847522",
-          "retailerProductId": "224414",
-          "type": "REGULAR",
-          "name": "SANISOT Maxi rollo de cocina multiusos de doble cara 37,95 m.",
-          "brand": "SANISOT",
-          "packSizeDescription": null,
-          "price": {
-            "amount": 1.0,
-            "currency": "EUR"
-          },
-          "promoPrice": null,
-          "unitPrice": {
-            "price": {
-              "amount": 1.0,
-              "currency": "EUR"
-            },
-            "unit": "fop.price.per.each"
-          },
-          "promoUnitPrice": null,
-          "available": true,
-          "maxAvailableQuantity": null,
-          "promotions": [
-            {
-              "description": "Todo a 1€ (14/09/2026 - 08/10/2026)",
-              "presentationMode": "DEFAULT",
-              "promoId": "d5f6571a-ed6e-4c86-97ef-0e3c3e5c80a6",
-              "requiredProductQuantity": null,
-              "retailerPromotionId": "promo-ui-1109ba88ff8e42a48c835ccf8ac2057f",
-              "type": "OFFER",
-              "limitReached": false
-            }
-          ],
-          "image": {
-            "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/5e473a97-cea8-49fb-9b57-5dd0987dcbf1/300x300.jpg",
-            "description": "SANISOT Maxi rollo de cocina multiusos de doble cara 37,95 m.",
-            "imageId": "5e473a97-cea8-49fb-9b57-5dd0987dcbf1"
-          },
-          "imageIds": [
-            "5e473a97-cea8-49fb-9b57-5dd0987dcbf1"
-          ],
-          "imagePaths": [
-            "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/5e473a97-cea8-49fb-9b57-5dd0987dcbf1"
-          ],
-          "isInCurrentCatalog": true,
-          "isNew": false,
-          "timeRestricted": false,
-          "alcohol": false,
-          "catchweight": null,
-          "categoryPath": [
-            "Droguería",
-            "Celulosas",
-            "Rollo de Cocina",
-            "Papel de cocina jumbo"
-          ],
-          "ratingSummary": {
-            "count": 4,
-            "overallRating": "1.8"
-          }
-        },
         {
           "productId": "b26033aa-e81e-4be5-ab97-367ff075d7ec",
           "retailerProductId": "50743",
@@ -72,35 +11,41 @@
           "brand": "ESMIAGUA",
           "packSizeDescription": "9000ml",
           "price": {
-            "amount": 1.8,
+            "amount": "2.10",
             "currency": "EUR"
           },
-          "promoPrice": null,
           "unitPrice": {
             "price": {
-              "amount": 0.2,
+              "amount": "0.23",
               "currency": "EUR"
             },
-            "unit": "fop.price.per.litre"
+            "unit": "fop.price.per.litre",
+            "unitName": "PER_LITRE"
           },
-          "promoUnitPrice": null,
           "available": true,
-          "maxAvailableQuantity": null,
+          "isInCurrentCatalog": true,
           "promotions": [
             {
-              "description": "En pack, más fácil",
-              "presentationMode": "DEFAULT",
-              "promoId": "b845a573-3a93-4242-a6e4-fd8813563348",
-              "requiredProductQuantity": null,
+              "promoId": "28d9745b-8780-416d-9bdf-526417bdaa87",
               "retailerPromotionId": "promo-ui-5c3f226615044d779867d9d654ff6404",
+              "description": "En pack, más fácil",
               "type": "OFFER",
+              "presentationMode": "DEFAULT",
               "limitReached": false
             }
           ],
-          "image": {
-            "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/c727f1db-21c1-4171-b011-3600149ad952/300x300.jpg",
-            "description": "ESMIAGUA Agua mineral botella de 1,5 L, pack de 6 uds.",
-            "imageId": "c727f1db-21c1-4171-b011-3600149ad952"
+          "isNew": false,
+          "timeRestricted": false,
+          "alcohol": false,
+          "categoryPath": [
+            "Bebidas",
+            "Agua, Soda y Gaseosas",
+            "Aguas sin gas",
+            "Agua botella entre 1 l. y 2,5 l."
+          ],
+          "ratingSummary": {
+            "overallRating": "4.0",
+            "count": 4
           },
           "imageIds": [
             "c727f1db-21c1-4171-b011-3600149ad952",
@@ -110,196 +55,282 @@
             "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/c727f1db-21c1-4171-b011-3600149ad952",
             "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/cbceb28e-214a-4ced-9dee-8b94488dd2c9"
           ],
-          "isInCurrentCatalog": true,
-          "isNew": false,
-          "timeRestricted": false,
-          "alcohol": false,
-          "catchweight": null,
-          "categoryPath": [
-            "Bebidas",
-            "Agua, Soda y Gaseosas",
-            "Aguas sin gas",
-            "Agua botella entre 1 l. y 2,5 l."
-          ],
-          "ratingSummary": {
-            "count": 4,
-            "overallRating": "4.0"
-          }
+          "image": {
+            "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/c727f1db-21c1-4171-b011-3600149ad952/300x300.jpg",
+            "description": "ESMIAGUA Agua mineral botella de 1,5 L, pack de 6 uds.",
+            "imageId": "c727f1db-21c1-4171-b011-3600149ad952"
+          },
+          "images": [
+            {
+              "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/c727f1db-21c1-4171-b011-3600149ad952/500x500.jpg",
+              "description": "ESMIAGUA Agua mineral botella de 1,5 L, pack de 6 uds.",
+              "imageId": "c727f1db-21c1-4171-b011-3600149ad952"
+            }
+          ]
         },
         {
-          "productId": "5d207501-31eb-47b9-a781-c5d55a6cbff4",
-          "retailerProductId": "633548",
+          "productId": "edc623d5-d855-42d4-8106-5959984e5900",
+          "retailerProductId": "73636",
           "type": "REGULAR",
-          "name": "PITAS Huevos de gallina en jaulas acondicionadas clase S 6 uds.",
-          "brand": "PITAS",
-          "packSizeDescription": "6 por envase",
+          "name": "Puerros manojo",
+          "brand": "HORTALIZA",
           "price": {
-            "amount": 1.0,
+            "amount": "1.59",
             "currency": "EUR"
           },
-          "promoPrice": null,
           "unitPrice": {
             "price": {
-              "amount": 2.0,
+              "amount": "1.59",
               "currency": "EUR"
             },
-            "unit": "fop.price.per.dozen"
+            "unit": "fop.price.per.each",
+            "unitName": "EACH"
           },
-          "promoUnitPrice": null,
           "available": true,
-          "maxAvailableQuantity": 612,
+          "isInCurrentCatalog": true,
           "promotions": [
             {
-              "description": "Todo a 1€ (14/09/2026 - 08/10/2026)",
-              "presentationMode": "DEFAULT",
-              "promoId": "d5f6571a-ed6e-4c86-97ef-0e3c3e5c80a6",
-              "requiredProductQuantity": null,
-              "retailerPromotionId": "promo-ui-1109ba88ff8e42a48c835ccf8ac2057f",
+              "promoId": "0fcb874f-191a-440b-9325-4cd3d356f1b3",
+              "retailerPromotionId": "1209108_1",
+              "description": "Producto en Folleto (15/12/26_31/12/26)",
               "type": "OFFER",
+              "presentationMode": "DEFAULT",
               "limitReached": false
             }
           ],
-          "image": {
-            "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/3f73530b-5c4f-4c29-9d8c-0f785eb72d4e/300x300.jpg",
-            "description": "PITAS Huevos de gallina en jaulas acondicionadas clase S 6 uds.",
-            "imageId": "3f73530b-5c4f-4c29-9d8c-0f785eb72d4e"
-          },
-          "imageIds": [
-            "3f73530b-5c4f-4c29-9d8c-0f785eb72d4e",
-            "388b2ce2-563b-48fb-af09-825319280e3c"
-          ],
-          "imagePaths": [
-            "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/3f73530b-5c4f-4c29-9d8c-0f785eb72d4e",
-            "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/388b2ce2-563b-48fb-af09-825319280e3c"
-          ],
-          "isInCurrentCatalog": true,
           "isNew": false,
           "timeRestricted": false,
           "alcohol": false,
-          "catchweight": null,
-          "categoryPath": [
-            "Campañas",
-            "Todo a un EURO",
-            "Leche, huevos, yogures y lácteos",
-            "Huevos"
-          ],
-          "ratingSummary": {
-            "count": 0,
-            "overallRating": "0.0"
-          }
-        },
-        {
-          "productId": "0aa2f831-e1e5-4c48-8be9-a53afb2dc1de",
-          "retailerProductId": "88201",
-          "type": "REGULAR",
-          "name": "NAVIDUL Jamón curado bodega, elaborado sin gluten ni lactosa y cortado en lonchas 45 g.",
-          "brand": "NAVIDUL",
-          "packSizeDescription": "45g",
-          "price": {
-            "amount": 0.9,
-            "currency": "EUR"
-          },
-          "promoPrice": null,
-          "unitPrice": {
-            "price": {
-              "amount": 0.02,
-              "currency": "EUR"
-            },
-            "unit": "fop.price.per.gram"
-          },
-          "promoUnitPrice": null,
-          "available": true,
-          "maxAvailableQuantity": null,
-          "promotions": [
-            {
-              "description": "Todo a 1€ (14/09/2026 - 08/10/2026)",
-              "presentationMode": "DEFAULT",
-              "promoId": "d5f6571a-ed6e-4c86-97ef-0e3c3e5c80a6",
-              "requiredProductQuantity": null,
-              "retailerPromotionId": "promo-ui-1109ba88ff8e42a48c835ccf8ac2057f",
-              "type": "OFFER",
-              "limitReached": false
-            }
-          ],
-          "image": {
-            "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/a13b4114-58d6-4529-8124-e6b61710d82c/300x300.jpg",
-            "description": "NAVIDUL Jamón curado bodega, elaborado sin gluten ni lactosa y cortado en lonchas 45 g.",
-            "imageId": "a13b4114-58d6-4529-8124-e6b61710d82c"
-          },
-          "imageIds": [
-            "a13b4114-58d6-4529-8124-e6b61710d82c"
-          ],
-          "imagePaths": [
-            "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/a13b4114-58d6-4529-8124-e6b61710d82c"
-          ],
-          "isInCurrentCatalog": true,
-          "isNew": false,
-          "timeRestricted": false,
-          "alcohol": false,
-          "catchweight": null,
           "categoryPath": [
             "Frescos",
-            "Charcutería",
-            "Loncheado curado",
-            "Jamón serrano lonchas"
+            "Verduras y hortalizas",
+            "Aromáticas, manojos y otras",
+            "Manojos"
           ],
           "ratingSummary": {
-            "count": 0,
-            "overallRating": "0.0"
-          }
+            "overallRating": "0.0",
+            "count": 0
+          },
+          "imageIds": [
+            "87fb84c1-9d5f-43ad-aec5-facd2bc563bc"
+          ],
+          "imagePaths": [
+            "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/87fb84c1-9d5f-43ad-aec5-facd2bc563bc"
+          ],
+          "image": {
+            "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/87fb84c1-9d5f-43ad-aec5-facd2bc563bc/300x300.jpg",
+            "description": "Puerros manojo",
+            "imageId": "87fb84c1-9d5f-43ad-aec5-facd2bc563bc"
+          },
+          "images": [
+            {
+              "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/87fb84c1-9d5f-43ad-aec5-facd2bc563bc/500x500.jpg",
+              "description": "Puerros manojo",
+              "imageId": "87fb84c1-9d5f-43ad-aec5-facd2bc563bc"
+            }
+          ]
+        },
+        {
+          "productId": "f3ae7084-3f2d-4a58-b3fa-ca3490d82dcb",
+          "retailerProductId": "220861",
+          "type": "REGULAR",
+          "name": "RUJAMAR Huevos de producción ecológica de categoría A y clase M-L 8 uds.",
+          "brand": "RUJAMAR",
+          "packSizeDescription": "8 por envase",
+          "price": {
+            "amount": "3.09",
+            "currency": "EUR"
+          },
+          "unitPrice": {
+            "price": {
+              "amount": "4.64",
+              "currency": "EUR"
+            },
+            "unit": "fop.price.per.dozen",
+            "unitName": "PER_DOZEN"
+          },
+          "available": true,
+          "isInCurrentCatalog": true,
+          "promotions": [
+            {
+              "promoId": "0fcb874f-191a-440b-9325-4cd3d356f1b3",
+              "retailerPromotionId": "1209108_1",
+              "description": "Producto en Folleto (15/12/26_31/12/26)",
+              "type": "OFFER",
+              "presentationMode": "DEFAULT",
+              "limitReached": false
+            }
+          ],
+          "isNew": false,
+          "timeRestricted": false,
+          "alcohol": false,
+          "categoryPath": [
+            "Leche, Huevos, Lácteos, Yogures y Bebidas vegetales",
+            "Huevos",
+            "Huevos de producción ecológica"
+          ],
+          "ratingSummary": {
+            "overallRating": "0.0",
+            "count": 0
+          },
+          "imageIds": [
+            "de8c07a1-8332-46bb-a177-a2d751f2210e",
+            "442d54ea-7d4a-468d-9907-39fb0c1386ca"
+          ],
+          "imagePaths": [
+            "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/de8c07a1-8332-46bb-a177-a2d751f2210e",
+            "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/442d54ea-7d4a-468d-9907-39fb0c1386ca"
+          ],
+          "image": {
+            "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/de8c07a1-8332-46bb-a177-a2d751f2210e/300x300.jpg",
+            "description": "RUJAMAR Huevos de producción ecológica de categoría A y clase M-L 8 uds.",
+            "imageId": "de8c07a1-8332-46bb-a177-a2d751f2210e"
+          },
+          "images": [
+            {
+              "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/de8c07a1-8332-46bb-a177-a2d751f2210e/500x500.jpg",
+              "description": "RUJAMAR Huevos de producción ecológica de categoría A y clase M-L 8 uds.",
+              "imageId": "de8c07a1-8332-46bb-a177-a2d751f2210e"
+            }
+          ]
+        },
+        {
+          "productId": "e78a4d01-da2d-4934-865e-38efb12713a8",
+          "retailerProductId": "36606",
+          "type": "REGULAR",
+          "name": "ESTRELLA GALICIA Especial cervezas pack de 24 botellas de 25 cl.",
+          "brand": "ESTRELLA GALICIA",
+          "packSizeDescription": "6000ml",
+          "price": {
+            "amount": "15.29",
+            "currency": "EUR"
+          },
+          "promoPrice": {
+            "amount": "13.95",
+            "currency": "EUR"
+          },
+          "unitPrice": {
+            "price": {
+              "amount": "2.55",
+              "currency": "EUR"
+            },
+            "unit": "fop.price.per.litre",
+            "unitName": "PER_LITRE"
+          },
+          "promoUnitPrice": {
+            "price": {
+              "amount": "2.33",
+              "currency": "EUR"
+            },
+            "unit": "fop.price.per.litre",
+            "unitName": "PER_LITRE"
+          },
+          "available": true,
+          "isInCurrentCatalog": true,
+          "promotions": [
+            {
+              "promoId": "40995e73-e631-4670-b3c4-4185b325a40a",
+              "retailerPromotionId": "promo-ui-8301458fb888411eb84dc2c4f7e50440",
+              "description": "El pack a 13,95€  Solo online (15/12/2026 - 31 /12/2026) ",
+              "type": "OFFER",
+              "presentationMode": "DEFAULT",
+              "limitReached": false
+            }
+          ],
+          "isNew": false,
+          "timeRestricted": false,
+          "alcohol": true,
+          "categoryPath": [
+            "Campañas",
+            "Ofertas exclusivas online",
+            "Oferta Exclusiva Online Cerveza Estrella Galicia"
+          ],
+          "ratingSummary": {
+            "overallRating": "0.0",
+            "count": 0
+          },
+          "imageIds": [
+            "90b77e4f-3606-488a-921b-74bbbdc5c529"
+          ],
+          "imagePaths": [
+            "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/90b77e4f-3606-488a-921b-74bbbdc5c529"
+          ],
+          "image": {
+            "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/90b77e4f-3606-488a-921b-74bbbdc5c529/300x300.jpg",
+            "description": "ESTRELLA GALICIA Especial cervezas pack de 24 botellas de 25 cl.",
+            "imageId": "90b77e4f-3606-488a-921b-74bbbdc5c529"
+          },
+          "images": [
+            {
+              "src": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/90b77e4f-3606-488a-921b-74bbbdc5c529/500x500.jpg",
+              "description": "ESTRELLA GALICIA Especial cervezas pack de 24 botellas de 25 cl.",
+              "imageId": "90b77e4f-3606-488a-921b-74bbbdc5c529"
+            }
+          ]
         }
       ],
       "otherProductIds": [],
+      "name": "fop.headertitle.onoffer",
       "clusterCategories": []
     }
   ],
   "metadata": {
-    "nextPageToken": "dd095845-70d3-4701-8f16-2bc5aeb4f564"
+    "nextPageToken": "00000000-0000-4000-8000-000000000001"
   },
   "additionalPageInfo": {
-    "breadcrumb": [],
     "categories": [
       {
-        "categoryId": "464dc2a7-3e11-4f9c-9979-4b7b7345a1d0",
-        "imageProductId": "fd756cea-fe43-4eb9-abbd-b0bcc21c8899",
-        "localizedMedia": null,
+        "childCategories": [],
         "name": "Folletos y Promociones",
-        "productCount": 10232,
+        "categoryId": "7f02c6f2-3f6f-4e5a-8299-e953589591ce",
+        "productCount": 6510,
+        "imageProductId": "b519c59b-4fb2-4e0f-a7c5-bd56a3b5702a",
+        "breadcrumbs": [
+          {
+            "name": "Folletos y Promociones",
+            "categoryId": "7f02c6f2-3f6f-4e5a-8299-e953589591ce",
+            "retailerCategoryId": "OCFYP"
+          }
+        ],
         "retailerCategoryId": "OCFYP"
       },
       {
-        "categoryId": "fe16f111-2da2-4c24-9bad-56b10b28b87a",
-        "imageProductId": "52698dec-cd3b-498d-bf11-f3a02ab21825",
-        "localizedMedia": null,
+        "childCategories": [],
         "name": "Frescos",
-        "productCount": 5644,
+        "categoryId": "5ebb1e46-1db0-46d4-b7b6-f00b64516627",
+        "productCount": 387,
+        "imageProductId": "52698dec-cd3b-498d-bf11-f3a02ab21825",
+        "breadcrumbs": [
+          {
+            "name": "Frescos",
+            "categoryId": "5ebb1e46-1db0-46d4-b7b6-f00b64516627",
+            "retailerCategoryId": "OC2112"
+          }
+        ],
         "retailerCategoryId": "OC2112"
       }
     ],
     "filters": [
       {
+        "filterId": "brands",
+        "label": "brands",
         "attributes": [
           {
-            "filterAttributeId": "PRODUCTO ALCAMPO",
-            "label": "PRODUCTO ALCAMPO",
+            "filterAttributeId": "ACTUEL",
+            "label": "ACTUEL",
             "selected": false
           },
           {
-            "filterAttributeId": "NIVEA",
-            "label": "NIVEA",
-            "selected": false
-          },
-          {
-            "filterAttributeId": "PLANETA",
-            "label": "PLANETA",
+            "filterAttributeId": "ONE, TWO FUN",
+            "label": "ONE, TWO FUN",
             "selected": false
           }
         ],
-        "filterId": "brands",
-        "label": "brands",
         "type": "BRANDS"
       },
       {
+        "filterId": "dummyValue",
+        "label": "Filtros",
         "attributes": [
           {
             "filterAttributeId": "new",
@@ -312,18 +343,38 @@
             "selected": false
           }
         ],
-        "filterId": "dummyValue",
-        "label": "Filtros",
         "type": "RETAILER"
       }
     ],
+    "advertisingBanners": [],
+    "breadcrumb": [],
     "sortOptions": [
       {
+        "sortOptionId": "favorite",
         "messageKey": "sorting.option.favorite",
-        "selected": true,
-        "sortOptionId": "relevance"
+        "selected": true
       }
-    ]
+    ],
+    "currentCategory": {
+      "name": "Root",
+      "categoryId": "79c7aedc-5c77-4429-913a-83c6e6508138",
+      "productCount": 0,
+      "retailerCategoryId": "root"
+    }
   },
-  "missedPromotions": []
+  "missedPromotions": [
+    {
+      "promoId": "87e1fdd7-4b17-4e94-a0a4-d1ee7510fabb",
+      "retailerPromotionId": "promo-ui-7675f69c778e4f428d16bac43d5564b2",
+      "countBy": "ALL_PRODUCTS",
+      "counters": [
+        {
+          "productIds": [
+            "176a4ac9-1805-472c-9db0-fb686488048e"
+          ],
+          "requiredProductQuantity": 2
+        }
+      ]
+    }
+  ]
 }

@@ -699,26 +699,26 @@ def test_a_repeated_or_empty_bold_term_is_not_listed_twice(sheet: Any) -> None:
     assert nutrition.allergens == "blat, ou"
 
 
-def test_a_promotions_row_without_a_unit_name_reads_it_off_the_message_key() -> None:
-    # since october 2026 the promotions listing sends numbers rather than
-    # strings, and the unit-price message key without its `unitName`
+def test_a_promotions_row_reads_its_prices_and_units() -> None:
     rows = read_fixture(STORE, "promotions.json")["productGroups"][0]
     by_id = {
         product.id: product
         for product in (parse_product(item) for item in rows["decoratedProducts"])
     }
 
-    ham, beer, burger = by_id["23201"], by_id["36338"], by_id["42519"]
-    assert ham.price.amount == Decimal("3.09")
-    assert ham.price.unit_price == Decimal("30.9")
-    assert ham.price.unit_name == "PER_1KG"
-    assert ham.price.unit_price_unit == "PER_1KG"
-    assert ham.price.unit_message_key == "fop.price.per.kg"
+    nougat, beer, burger = by_id["26580"], by_id["36338"], by_id["42519"]
+    assert nougat.price.amount == Decimal("4.99")
+    assert nougat.price.unit_price == Decimal("21.70")
+    assert nougat.price.unit_name == "PER_1KG"
+    assert nougat.price.unit_price_unit == "PER_1KG"
+    assert nougat.price.unit_message_key == "fop.price.per.kg"
     assert beer.price.unit_name == "PER_LITRE"
     # a promotional price replaces the shelf price
     assert burger.price.amount == Decimal("4.42")
     assert burger.price.is_discounted is True
-    assert ham.price.reference == UnitPrice(amount=Decimal("30.90"), unit=Unit.KILOGRAM)
+    assert nougat.price.reference == UnitPrice(
+        amount=Decimal("21.70"), unit=Unit.KILOGRAM
+    )
     assert beer.price.reference == UnitPrice(amount=Decimal("2.64"), unit=Unit.LITRE)
 
 

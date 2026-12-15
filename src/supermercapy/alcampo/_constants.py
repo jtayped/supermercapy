@@ -25,20 +25,6 @@ CUSTOMER_HEADER = "customer-id"
 # that every listing offers; on the whole-shop listing it selects the novelties
 NEW_FILTER = MappingProxyType({"dummyValue": "new"})
 
-UNIT_NAMES = MappingProxyType(
-    {
-        "fop.price.per.each": "EACH",
-        "fop.price.per.kg": "PER_1KG",
-        "fop.price.per.litre": "PER_LITRE",
-        "fop.price.per.dozen": "PER_DOZEN",
-    }
-)
-"""the unit name each unit-price message key stands for.
-
-the promotions listing sends the message key alone; these are the pairs the
-other listings send together.
-"""
-
 # the waf budget is per ip and refills over tens of minutes; a challenge
 # suggests waiting this long before the next request
 CHALLENGE_BACKOFF = 1800.0

@@ -4,9 +4,9 @@ bonpreu and alcampo both run ocado smart platform behind an aws waf. they
 serve the same anonymous json under the same ``/api/`` paths: a category tree,
 product pages paged by a session-scoped token, a product sheet, a batch
 decorate call that needs a csrf token from the home page, and a promotions
-listing keyed on a region. this module holds everything the two have in
-common, so each store keeps only its own client class, its own public models,
-its constants and what is genuinely its own.
+listing. this module holds everything the two have in common, so each store
+keeps only its own client class, its own public models, its constants and what
+is genuinely its own.
 
 nothing here is public. a store wires its own model classes into
 :class:`Models`, builds one :class:`Parser` from them, and drives the shared
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
@@ -71,7 +71,6 @@ from .._core.units import UnitPrice, UnitReader
 # than their internal names
 PRODUCT_PAGES_WS = "/api/webproductpagews"
 SEARCH_WS = "/api/search"
-LISTING_WS = "/api/product-listing-pages"
 
 CSRF_HEADER = "X-CSRF-TOKEN"
 STATE_MARKER = "window.__INITIAL_STATE__"
@@ -263,13 +262,12 @@ class Parser(Generic[ProductT, CategoryT, ResultT]):
     """parse one ocado storefront's json into that store's models.
 
     ``units`` reads the unit-price message keys and unit names the store
-    sends. ``unit_names`` maps a message key to its unit name for a listing
-    that sends the key alone. ``previous_price`` matches a promotion
-    description that states the "before" price in prose, or is ``None`` where
-    the store never does. ``extras`` returns the keyword arguments of any
-    product field the store's model adds, read from one raw row, and
-    ``sheet`` returns the product fields a store reads out of its own sheet
-    entries; a ``None`` it returns leaves the shared reading in place.
+    sends. ``previous_price`` matches a promotion description that states the
+    "before" price in prose, or is ``None`` where the store never does.
+    ``extras`` returns the keyword arguments of any product field the store's
+    model adds, read from one raw row, and ``sheet`` returns the product
+    fields a store reads out of its own sheet entries; a ``None`` it returns
+    leaves the shared reading in place.
     """
 
     def __init__(
@@ -277,14 +275,12 @@ class Parser(Generic[ProductT, CategoryT, ResultT]):
         models: Models[ProductT, CategoryT, ResultT],
         *,
         units: UnitReader,
-        unit_names: Mapping[str, str],
         previous_price: re.Pattern[str] | None = None,
         extras: Callable[[JsonObject], dict[str, Any]] | None = None,
         sheet: Callable[[tuple[FieldLike, ...]], dict[str, Any]] | None = None,
     ) -> None:
         self._models = models
         self._units = units
-        self._unit_names = unit_names
         self._previous_price_pattern = previous_price
         self._extras = extras
         self._sheet = sheet
@@ -396,11 +392,7 @@ class Parser(Generic[ProductT, CategoryT, ResultT]):
         # that is absent
         current_unit = as_object(data.get("promoUnitPrice")) if promoted else unit
         previous = self._previous_price(promotions)
-        message_key = as_text(unit.get("unit"))
-        # the promotions listing may send the message key alone
-        unit_name = as_text(unit.get("unitName")) or self._unit_names.get(
-            message_key or ""
-        )
+        unit_name = as_text(unit.get("unitName"))
         return self._models.price(
             amount=as_decimal(current.get("amount")),
             previous=previous,
@@ -412,7 +404,7 @@ class Parser(Generic[ProductT, CategoryT, ResultT]):
             is_discounted=bool(promotions) or previous is not None,
             is_approximate=as_text(data.get("type")) == CATCHWEIGHT,
             unit_name=unit_name,
-            unit_message_key=message_key,
+            unit_message_key=as_text(unit.get("unit")),
         )
 
     def _quantity(self, data: object) -> object | None:
@@ -722,11 +714,7 @@ class Parser(Generic[ProductT, CategoryT, ResultT]):
             next_cursor=token if products else None,
             categories=self.page_categories(value),
             filters=self._filters(info.get("filters")),
-            sort_options=tuple(
-                option
-                for item in as_items(info.get("sortOptions"))
-                if (option := as_text(as_object(item).get("sortOptionId"))) is not None
-            ),
+            sort_options=offered_sorts(value),
         )
 
     def decorated(self, data: object) -> tuple[ProductT, ...]:
@@ -825,6 +813,17 @@ def next_page_token(data: object) -> str | None:
 
     token = as_text(as_object(as_object(data).get("metadata")).get("nextPageToken"))
     return token or None
+
+
+def offered_sorts(data: object) -> tuple[str, ...]:
+    """return the ids of the orderings a listing page offers."""
+
+    info = as_object(as_object(data).get("additionalPageInfo"))
+    return tuple(
+        option
+        for item in as_items(info.get("sortOptions"))
+        if (option := as_text(as_object(item).get("sortOptionId"))) is not None
+    )
 
 
 def parse_product_ids(data: object) -> tuple[str, ...]:
@@ -1071,7 +1070,6 @@ class Storefront(Generic[ProductT, CategoryT, ResultT]):
     def promotions(
         self,
         *,
-        region_id: str,
         category_id: str | int | None,
         retailer_category_id: str | int | None,
         page_size: int | None,
@@ -1079,22 +1077,39 @@ class Storefront(Generic[ProductT, CategoryT, ResultT]):
         sort: StrEnum | str | None,
         filters: object,
     ) -> ResultT:
-        """return one page of the promotions listing for one region."""
+        """return one page of the promotions listing, whole shop or one category.
 
-        parameters: dict[str, Any] = {"regionId": region_id}
+        a listing answers an ordering it does not offer with its default
+        order, so that raises :class:`~supermercapy.ConfigurationError`
+        rather than handing back rows in the wrong order.
+        """
+
+        parameters: dict[str, Any] = {}
         if retailer_category_id is not None:
+            if category_id is not None:
+                raise ConfigurationError(
+                    "pass category_id or retailer_category_id, not both"
+                )
             parameters["retailerCategoryId"] = validate_identifier(
                 retailer_category_id, "retailer_category_id"
             )
-        return self.listing(
-            f"{LISTING_WS}/v1/pages/promotions",
-            query="",
+        data = self.page(
+            f"{PRODUCT_PAGES_WS}/v6/product-pages/promotions",
             page_size=page_size,
             cursor=cursor,
             category_id=category_id,
             sort=sort,
             filters=filters,
             parameters=parameters,
+        )
+        chosen, offered = self._sort(sort), offered_sorts(data)
+        if chosen is not None and offered and chosen not in offered:
+            raise ConfigurationError(
+                f"this promotions listing cannot be sorted by {chosen!r}, "
+                f"only by {', '.join(map(repr, offered))}"
+            )
+        return self.parser.search_result(
+            data, query="", page_size=self._client._resolve_page_size(page_size)
         )
 
     # ---------------------------------------------------------------- product

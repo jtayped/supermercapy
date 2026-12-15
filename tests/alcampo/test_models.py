@@ -221,16 +221,16 @@ def test_search_pages_carry_a_token() -> None:
 @pytest.mark.parametrize(
     ("product_id", "unit_name", "expected"),
     [
-        ("224414", "EACH", UnitPrice(amount=Decimal("1.00"), unit=Unit.PIECE)),
-        ("50743", "PER_LITRE", UnitPrice(amount=Decimal("0.20"), unit=Unit.LITRE)),
-        # six eggs for a euro, two euros the dozen
-        ("633548", "PER_DOZEN", UnitPrice(amount=Decimal("0.1667"), unit=Unit.PIECE)),
-        # 0,90 € for 45 g published as 0,02 €/g: too coarse to restate per kg
-        ("88201", None, None),
+        ("73636", "EACH", UnitPrice(amount=Decimal("1.59"), unit=Unit.PIECE)),
+        ("50743", "PER_LITRE", UnitPrice(amount=Decimal("0.23"), unit=Unit.LITRE)),
+        # eight eggs at 4,64 € the dozen
+        ("220861", "PER_DOZEN", UnitPrice(amount=Decimal("0.3867"), unit=Unit.PIECE)),
+        # a promoted pack follows its promotional unit price
+        ("36606", "PER_LITRE", UnitPrice(amount=Decimal("2.33"), unit=Unit.LITRE)),
     ],
 )
-def test_promotion_rows_read_the_unit_off_the_message_key(
-    product_id: str, unit_name: str | None, expected: UnitPrice | None
+def test_promotion_rows_read_their_unit_price(
+    product_id: str, unit_name: str, expected: UnitPrice
 ) -> None:
     row = next(
         row for row in rows("promotions.json") if row["retailerProductId"] == product_id
@@ -243,12 +243,20 @@ def test_promotion_rows_read_the_unit_off_the_message_key(
 
 
 def test_the_per_gram_figure_is_kept_as_published() -> None:
-    row = next(
-        row for row in rows("promotions.json") if row["retailerProductId"] == "88201"
-    )
+    # 0,90 € for 45 g published as 0,02 €/g: too coarse to restate per kg
+    row = {
+        "retailerProductId": "88201",
+        "name": "x",
+        "price": {"amount": "0.90", "currency": "EUR"},
+        "unitPrice": {
+            "price": {"amount": "0.02", "currency": "EUR"},
+            "unit": "fop.price.per.gram",
+        },
+    }
 
     price = PARSER.product(row).price
 
+    assert price.reference is None
     assert price.unit_price == Decimal("0.02")
     assert price.unit_message_key == "fop.price.per.gram"
 

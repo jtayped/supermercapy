@@ -39,7 +39,6 @@ from .._core.models import (
 )
 from .._core.units import UnitReader
 from .._platforms import ocado
-from ._constants import UNIT_NAMES
 
 __all__ = [
     "PARSER",
@@ -61,10 +60,10 @@ __all__ = [
     "parse_stores",
 ]
 
-# a unit price names its unit twice, as a message key and as a unit name; the
-# promotions listing sends the key alone, so both spellings are read. the
-# per-gram price is rounded to the cent, two orders of magnitude coarser than
-# the figure it stands for, so it is left unread rather than multiplied up.
+# a unit price names its unit twice, as a message key and as a unit name, and
+# either spelling is read. the per-gram price is rounded to the cent, two orders
+# of magnitude coarser than the figure it stands for, so it is left unread
+# rather than multiplied up.
 _UNITS = UnitReader(
     {
         "fop.price.per.each": "ud",
@@ -333,7 +332,6 @@ PARSER: ocado.Parser[AlcampoProduct, AlcampoCategory, AlcampoSearchResult] = (
             product_type=ProductType,
         ),
         units=_UNITS,
-        unit_names=UNIT_NAMES,
         extras=_rating,
         sheet=_sheet,
     )

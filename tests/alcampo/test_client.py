@@ -289,8 +289,8 @@ def test_offers_read_the_promotions_listing_of_the_default_region() -> None:
 
     assert len(requests) == 1
     assert str(requests[0].url) == (
-        f"{BASE}/api/product-listing-pages/v1/pages/promotions?regionId={VAGUADA}"
-        "&tag=web&includeAdditionalPageInfo=true"
+        f"{LISTING}/promotions"
+        "?tag=web&includeAdditionalPageInfo=true"
         "&maxPageSize=30&maxProductsToDecorate=30"
     )
     assert offers
@@ -346,6 +346,15 @@ def test_promotions_take_the_retailer_category_code() -> None:
 
     assert params_of(requests[0])["retailerCategoryId"] == ["OC1701"]
     assert params_of(requests[0])["maxPageSize"] == ["5"]
+
+
+def test_promotions_refuse_an_ordering_the_listing_does_not_offer() -> None:
+    # the whole-shop listing offers its default order alone and answers any
+    # other with that same order
+    with client() as alcampo:
+        assert alcampo.get_promotions(sort="favorite").sort_options == ("favorite",)
+        with pytest.raises(ConfigurationError, match="'priceAscending', only by"):
+            alcampo.get_promotions(sort=SortOption.PRICE_ASCENDING)
 
 
 def test_suggest_sends_the_term_the_limit_and_the_region() -> None:
@@ -445,8 +454,8 @@ def test_binding_a_store_id_moves_the_session_before_the_first_request() -> None
         ("PUT", SESSION),
         (
             "GET",
-            f"{BASE}/api/product-listing-pages/v1/pages/promotions"
-            f"?regionId={CANARIAS}&tag=web&includeAdditionalPageInfo=true"
+            f"{LISTING}/promotions"
+            "?tag=web&includeAdditionalPageInfo=true"
             "&maxPageSize=30&maxProductsToDecorate=30",
         ),
     ]

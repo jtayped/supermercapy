@@ -63,7 +63,7 @@ catalog and product reads are what the cache is for: product records, category t
 
 anything tied to a session or a token. the defaults keep those out. plusfresc mints its guest token with a post, and the pages that warm up carrefour's and bonàrea's sessions or carry bonpreu's csrf token are html. keep it that way, and in particular do not name `POST` for plusfresc. with a `ttl` longer than its guest token lasts, a client renewing the token would get the expired one back from memory.
 
-dia keeps the postcode and the language in its session cookie, and the cache leaves cookies out of its key, so two dia clients with different bindings would read each other's pages from one cache. give each dia binding its own cache.
+dia keeps the postcode and the language in its session cookie, and the cache leaves cookies out of its key, so two dia clients with different bindings would read each other's pages from one cache. alcampo keeps its region in the session too, and none of its listing, search or sheet urls carry it, so two alcampo clients bound to different points would do the same. give each dia or alcampo binding its own cache.
 
 cursors that a storefront ties to a session are the other case. bonpreu's page tokens only work in the session that received them, and a page served from memory can outlive that session. page through bonpreu listings with a client that has no cache.
 

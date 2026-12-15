@@ -41,7 +41,7 @@ with Bonpreu(language="es") as bonpreu:
 
 | method | what it does |
 |---|---|
-| `get_promotions(category_id=, retailer_category_id=, page_size=, cursor=, sort=, filters=)` | the promotions listing with paging and filters; `get_offers` is its first page |
+| `get_promotions(category_id=, retailer_category_id=, page_size=, cursor=, sort=, filters=)` | the storefront's own promotions page, with paging and filters; `get_offers` is its first page |
 | `suggest(term, limit=)` | the autocomplete suggestions for a partial term |
 | `get_similar(product_id)` | the products the storefront offers as similar, resolved to full rows |
 | `get_related(product_id, limit=, high_relevance_only=)` | the cross-sell products, resolved the same way |
@@ -96,7 +96,7 @@ the october 2026 audit found the budget smaller. three runs from one address, ha
 - **the "before" price is prose.** no numeric field carries it. a promotion description reading `"abans 0,58 €"` is all there is, and the client parses it into `price.previous`.
 - **`unitPrice.unit` is a message key.** branch on `price.unit_name` (`PER_1KG`, `EACH`, …). `price.unit_message_key` keeps the key itself.
 - **five units, no dose.** a unit price is `EACH`, `PER_1KG`, `PER_LITRE`, `PER_100ML` or `PER_DOZEN`, and detergent is priced per litre or per pack. `price.reference` reads the key or the name, multiplies per 100 ml by ten and divides the dozen by twelve. on a promoted row both `price.reference` and `unit_price` read `promoUnitPrice`, so they follow `amount`. a promoted row with no promotional unit price gets neither.
-- **the promotions listing speaks its own dialect.** since october 2026 it sends prices as json numbers rather than strings, drops `unitName` and keeps only the message key, and names its default order `relevance` where the other listings say `favorite`. the client reads `unit_name` off the key for the five keys the other listings pair with a name (`fop.price.per.each`, `.kg`, `.litre`, `.100ml` and `.dozen`) and leaves it `None` for any other.
+- **the promotions take one category identifier at a time.** `get_promotions` takes a `category_id` or a `retailer_category_id`, and passing both raises `ConfigurationError` before any request. a category with nothing on offer answers an empty page, and an unknown one raises `NotFoundError`.
 - **search injects ads.** sponsored rows arrive in a `featured` product group with an `externalAdvertId`. the client keeps them, flagged with `is_sponsored` and carrying `campaign_id` and `group_type`, so a caller can filter them.
 - **a product can appear in two groups.** the client flattens a page in group order and keeps each product once, at its first placement.
 - **the client cuts a query at fifty characters,** as the storefront cuts its own.
