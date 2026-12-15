@@ -235,13 +235,13 @@ class Bonpreu(BaseClient):
     ) -> BonpreuSearchResult:
         """return one page of the promotions listing, whole shop or one category.
 
-        unlike the category listing this one takes either identifier: a
-        ``category_id`` uuid or the hierarchical ``retailer_category_id`` code
-        such as ``"0301"``.
+        unlike the category listing this one takes either identifier, but not
+        both: a ``category_id`` uuid or the hierarchical
+        ``retailer_category_id`` code such as ``"0301"``. a ``sort`` the
+        listing does not offer raises :class:`~supermercapy.ConfigurationError`.
         """
 
         return self._ocado.promotions(
-            region_id=REGION_ID,
             category_id=category_id,
             retailer_category_id=retailer_category_id,
             page_size=page_size,

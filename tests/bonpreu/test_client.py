@@ -532,7 +532,7 @@ def test_new_arrivals_walk_the_category_by_page_token(
         assert params_of(request)["maxPageSize"] == ["300"]
 
 
-def test_offers_read_the_promotions_listing_for_the_one_region() -> None:
+def test_offers_read_the_promotions_listing() -> None:
     requests: list[httpx.Request] = []
 
     with client(requests) as bonpreu:
@@ -540,11 +540,11 @@ def test_offers_read_the_promotions_listing_for_the_one_region() -> None:
 
     assert len(requests) == 1
     assert str(requests[0].url) == (
-        f"{BASE}/api/product-listing-pages/v1/pages/promotions?regionId={REGION}"
-        "&tag=web&includeAdditionalPageInfo=true"
+        f"{BASE}/api/webproductpagews/v6/product-pages/promotions"
+        "?tag=web&includeAdditionalPageInfo=true"
         "&maxPageSize=30&maxProductsToDecorate=30"
     )
-    assert [product.id for product in products] == ["23201", "36338", "42519"]
+    assert [product.id for product in products] == ["26580", "36338", "42519"]
 
 
 def test_promotions_accept_either_category_identifier() -> None:
@@ -561,10 +561,46 @@ def test_promotions_accept_either_category_identifier() -> None:
     assert params_of(requests[1])["categoryId"] == [FRUITS]
     assert params_of(requests[1])["pageToken"] == [page.next_cursor]
     assert page.next_cursor == "00000000-0000-4000-8000-000000000001"
-    # the promotions listing offers no "on offer" boolean group of its own
-    assert [group.id for group in page.filters] == ["brands", "dietaryAndLifestyle"]
-    # and names its default order `relevance` where the others say `favorite`
-    assert page.sort_options[0] == "relevance"
+    assert [group.id for group in page.filters] == [
+        "boolean",
+        "brands",
+        "dietaryAndLifestyle",
+    ]
+
+
+def test_promotions_refuse_both_category_identifiers_at_once() -> None:
+    requests: list[httpx.Request] = []
+
+    with client(requests) as bonpreu, pytest.raises(ConfigurationError, match="both"):
+        bonpreu.get_promotions(category_id=FRUITS, retailer_category_id="0301")
+
+    assert requests == []
+
+
+def test_promotions_send_an_ordering_the_listing_offers() -> None:
+    requests: list[httpx.Request] = []
+
+    with client(requests) as bonpreu:
+        page = bonpreu.get_promotions(sort="priceAscending")
+
+    assert params_of(requests[0])["sortOptionId"] == ["priceAscending"]
+    assert "priceAscending" in page.sort_options
+    assert page.products
+
+
+def test_a_sorted_promotions_continuation_carries_no_sort_list() -> None:
+    # only a first page carries additionalPageInfo, and so the orderings
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=read_fixture(STORE, "listing_page2.json"))
+
+    with Bonpreu(
+        transport=httpx.MockTransport(handler), min_request_interval=0.0
+    ) as bonpreu:
+        page = bonpreu.get_promotions(
+            sort="priceAscending", cursor="00000000-0000-4000-8000-000000000001"
+        )
+
+    assert page.sort_options == ()
 
 
 # ------------------------------------------------------------------ extensions

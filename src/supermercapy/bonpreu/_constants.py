@@ -32,22 +32,6 @@ LANGUAGE_VALUES = MappingProxyType(
 )
 """the cookie value each language travels as; ``Accept-Language`` is ignored."""
 
-UNIT_NAMES = MappingProxyType(
-    {
-        "fop.price.per.each": "EACH",
-        "fop.price.per.kg": "PER_1KG",
-        "fop.price.per.litre": "PER_LITRE",
-        "fop.price.per.100ml": "PER_100ML",
-        "fop.price.per.dozen": "PER_DOZEN",
-    }
-)
-"""the unit name each unit-price message key stands for.
-
-the promotions listing stopped sending ``unitName`` in october 2026 and kept
-only the message key; these are the pairs seen across 335 rows of the other
-listings, which still send both.
-"""
-
 # the aws waf's budget is per ip, worth twenty to thirty requests cold in
 # september 2026 and eight to thirteen in october, and refills over tens of
 # minutes; a challenge suggests waiting this long. since october 2026 the same

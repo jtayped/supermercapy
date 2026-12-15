@@ -10,11 +10,11 @@ ean lookup or home page, so there is nothing else to call.
 
 the aws waf budget is the constraint, as on bonpreu: seven or eight requests to
 the product pages service from one address before it answers a challenge for
-tens of minutes, while the promotions listing, the suggestions, the session and
-the point list keep answering. the module sends thirteen requests to that
-service at the default two-second pacing, ordered by what a broken contract
-would cost: the tree, search, the sheet, the region move, the new arrivals and
-one category first, the batch resolve after, the error shapes last. expect the
+tens of minutes, while the suggestions, the session and the point list keep
+answering. the module sends fifteen requests to that service at the default
+two-second pacing, ordered by what a broken contract would cost: the tree,
+search, the sheet, the promotions, the region move, the new arrivals and one
+category first, the batch resolve after, the error shapes last. expect the
 tail of the module to skip as inconclusive, and run it at most once per half
 hour from one address.
 """
@@ -44,6 +44,7 @@ QUERY = "leche"
 PAGES = "/api/webproductpagews"
 SEARCH_PATH = f"{PAGES}/v6/product-pages/search"
 LISTING_PATH = f"{PAGES}/v6/product-pages"
+PROMOTIONS_PATH = f"{LISTING_PATH}/promotions"
 ROW = "$.productGroups[].decoratedProducts[]"
 # a mainland region other than the default, served by the barcelona points
 BARCELONA = "08019"
@@ -160,6 +161,23 @@ def test_get_product_reads_the_sheet(
     )
 
 
+def test_promotions_return_rows_on_offer(
+    alcampo: Alcampo, module_recorder: RecordingTransport
+) -> None:
+    page = alcampo.get_promotions(page_size=5)
+
+    assert page.products
+    for row in page.products:
+        assert_row(row)
+    assert all(row.promotions for row in page.products)
+    assert_no_drift(
+        module_recorder.last_json(PROMOTIONS_PATH),
+        read_fixture(STORE, "promotions.json"),
+        label="promotions",
+        ignore=LISTING_OPTIONAL,
+    )
+
+
 def test_a_bound_client_moves_its_session_to_the_point_region(
     stores: tuple[AlcampoStore, ...],
     product: AlcampoProduct,
@@ -230,25 +248,6 @@ def test_get_category_returns_the_node_its_children_and_rows(
 
 
 # --------------------------------------------------------------------- offers
-
-
-def test_promotions_return_rows_on_offer(
-    alcampo: Alcampo, module_recorder: RecordingTransport
-) -> None:
-    page = alcampo.get_promotions(page_size=5)
-
-    assert page.products
-    for row in page.products:
-        assert_row(row)
-    assert all(row.promotions for row in page.products)
-    request = module_recorder.last("/v1/pages/promotions").request
-    assert request.url.params["regionId"] == DEFAULT_REGION_ID
-    assert_no_drift(
-        module_recorder.last_json("/v1/pages/promotions"),
-        read_fixture(STORE, "promotions.json"),
-        label="promotions",
-        ignore=LISTING_OPTIONAL,
-    )
 
 
 def test_get_offers_reads_rows_on_promotion(alcampo: Alcampo) -> None:

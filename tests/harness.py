@@ -349,7 +349,7 @@ def _bonpreu_handler(request: httpx.Request) -> httpx.Response:
         return _json(
             request, read_fixture("bonpreu", "category_not_found.json"), status=404
         )
-    if path == "/api/product-listing-pages/v1/pages/promotions":
+    if path == f"{prefix}/v6/product-pages/promotions":
         return _json(request, read_fixture("bonpreu", "promotions.json"))
     if path == "/api/search/v1/suggestions/primary":
         return _json(request, read_fixture("bonpreu", "suggestions.json"))
@@ -536,7 +536,7 @@ def _alcampo_handler(request: httpx.Request) -> httpx.Response:
         return _json(
             request, read_fixture("alcampo", "category_not_found.json"), status=404
         )
-    if path == "/api/product-listing-pages/v1/pages/promotions":
+    if path == f"{pages}/v6/product-pages/promotions":
         return _json(request, read_fixture("alcampo", "promotions.json"))
     if path == "/api/search/v1/suggestions/primary":
         return _json(request, read_fixture("alcampo", "suggestions.json"))

@@ -289,13 +289,14 @@ class Alcampo(BaseClient):
     ) -> AlcampoSearchResult:
         """return one page of the promotions listing, whole shop or one category.
 
-        the listing is keyed on the client's region. unlike the category
-        listing it takes either identifier: a ``category_id`` uuid or the
-        ``retailer_category_id`` code such as ``"OC1701"``.
+        the listing covers the client's region. unlike the category listing it
+        takes either identifier, but not both: a ``category_id`` uuid or the
+        ``retailer_category_id`` code such as ``"OC1701"``. without a category
+        it offers its default order alone, and a ``sort`` the listing does not
+        offer raises :class:`~supermercapy.ConfigurationError`.
         """
 
         return self._ocado.promotions(
-            region_id=self._region(),
             category_id=category_id,
             retailer_category_id=retailer_category_id,
             page_size=page_size,

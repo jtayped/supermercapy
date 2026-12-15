@@ -1,89 +1,65 @@
 {
   "productGroups": [
     {
-      "clusterCategories": [],
-      "featuredProductCampaigns": null,
-      "featuredProductsPerViewportMap": null,
-      "name": "fop.headertitle.onoffer",
-      "otherProductIds": [],
-      "type": "ON_OFFER",
-      "unitOfMeasureGroup": null,
+      "type": "on_offer",
       "decoratedProducts": [
         {
-          "productId": "30cfd28b-76c3-4a0b-b3dd-2786e0b46315",
-          "retailerProductId": "23201",
+          "productId": "89570186-cf2d-4777-949a-43e0837c5104",
+          "retailerProductId": "26580",
           "type": "REGULAR",
-          "name": "NOEL DELIZIAS Pernil serrano gran reserva",
-          "brand": "NOEL DELIZIAS",
-          "packSizeDescription": "100g",
+          "name": "SUCHARD Torró de xocolata cruixent Clàssic",
+          "brand": "SUCHARD",
+          "packSizeDescription": "0.23kg",
           "price": {
-            "amount": 3.09,
+            "amount": "4.99",
             "currency": "EUR"
           },
-          "promoPrice": null,
           "unitPrice": {
-            "accessiblePricePerSuffix": null,
             "price": {
-              "amount": 30.9,
+              "amount": "21.70",
               "currency": "EUR"
             },
-            "pricePerSuffix": null,
-            "unit": "fop.price.per.kg"
+            "unit": "fop.price.per.kg",
+            "unitName": "PER_1KG"
           },
-          "promoUnitPrice": null,
+          "available": true,
+          "isInCurrentCatalog": true,
           "promotions": [
             {
-              "description": "2a unitat 50% de descompte",
-              "presentationMode": "DEFAULT",
-              "promoId": "4f3e28f6-b0ac-459d-ba8d-f469a3025c7f",
-              "requiredProductQuantity": 2,
-              "retailerPromotionId": "218143",
+              "promoId": "dc558af9-a3bb-49b7-8fc6-2df45fa3d108",
+              "retailerPromotionId": "223484",
+              "description": "3x2 Combina'ls com vulguis",
               "type": "OFFER",
+              "presentationMode": "DEFAULT",
+              "requiredProductQuantity": 3,
               "limitReached": false
             }
           ],
-          "unavailablePromotions": null,
-          "available": true,
-          "maxAvailableQuantity": null,
-          "isInCurrentCatalog": true,
           "isNew": false,
+          "timeRestricted": false,
+          "alcohol": false,
           "categoryPath": [
             "Ofertes",
-            "2es unitats amb descompte"
-          ],
-          "catchweight": null,
-          "countryOfOrigin": null,
-          "alcohol": false,
-          "ageRestriction": null,
-          "medicalQuestionnaireRequired": null,
-          "verifyMode": null,
-          "timeRestricted": false,
-          "iconAttributes": [
-            {
-              "file": "refrigerated",
-              "label": "Refrigerat"
-            },
-            {
-              "file": "glutenFree",
-              "label": "Sense gluten"
-            }
+            "Unitats regal"
           ],
           "imageIds": [
-            "bf77913c-ded2-47c5-89a4-93bee3d0f245"
+            "de7c244b-f89d-4aeb-8b5b-57d3d02738dc",
+            "9abb0058-be01-44e6-a3e4-ae515724c46f"
           ],
           "imagePaths": [
-            "https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/bf77913c-ded2-47c5-89a4-93bee3d0f245"
+            "https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/de7c244b-f89d-4aeb-8b5b-57d3d02738dc",
+            "https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/9abb0058-be01-44e6-a3e4-ae515724c46f"
           ],
           "image": {
-            "src": "https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/bf77913c-ded2-47c5-89a4-93bee3d0f245/300x300.jpg",
-            "description": "NOEL DELIZIAS Pernil serrano gran reserva",
-            "imageId": "bf77913c-ded2-47c5-89a4-93bee3d0f245"
+            "src": "https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/de7c244b-f89d-4aeb-8b5b-57d3d02738dc/300x300.jpg",
+            "description": "SUCHARD Torró de xocolata cruixent Clàssic",
+            "imageId": "de7c244b-f89d-4aeb-8b5b-57d3d02738dc"
           },
           "images": [
             {
-              "src": "https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/bf77913c-ded2-47c5-89a4-93bee3d0f245/500x500.jpg",
-              "description": "NOEL DELIZIAS Pernil serrano gran reserva",
-              "imageId": "bf77913c-ded2-47c5-89a4-93bee3d0f245"
+              "src": "https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/de7c244b-f89d-4aeb-8b5b-57d3d02738dc/500x500.jpg",
+              "description": "SUCHARD Torró de xocolata cruixent Clàssic",
+              "imageId": "de7c244b-f89d-4aeb-8b5b-57d3d02738dc"
             }
           ]
         },
@@ -95,50 +71,37 @@
           "brand": "MORITZ",
           "packSizeDescription": "0.33L",
           "price": {
-            "amount": 0.87,
+            "amount": "0.87",
             "currency": "EUR"
           },
-          "promoPrice": null,
           "unitPrice": {
-            "accessiblePricePerSuffix": null,
             "price": {
-              "amount": 2.64,
+              "amount": "2.64",
               "currency": "EUR"
             },
-            "pricePerSuffix": null,
-            "unit": "fop.price.per.litre"
+            "unit": "fop.price.per.litre",
+            "unitName": "PER_LITRE"
           },
-          "promoUnitPrice": null,
+          "available": true,
+          "isInCurrentCatalog": true,
           "promotions": [
             {
-              "description": "2a unitat 50% de descompte",
-              "presentationMode": "DEFAULT",
-              "promoId": "4ef64297-fcc8-46f7-8464-548d645a72c5",
-              "requiredProductQuantity": 2,
-              "retailerPromotionId": "218150",
+              "promoId": "ac3ceeb9-d710-4408-a37f-2d2ce51c8dc2",
+              "retailerPromotionId": "223222",
+              "description": "2a unitat 70% de descompte",
               "type": "OFFER",
+              "presentationMode": "DEFAULT",
+              "requiredProductQuantity": 2,
               "limitReached": false
             }
           ],
-          "unavailablePromotions": null,
-          "available": true,
-          "maxAvailableQuantity": null,
-          "isInCurrentCatalog": true,
           "isNew": false,
-          "categoryPath": [
-            "Begudes",
-            "Cerveses",
-            "Cervesa en llauna",
-            "Cervesa rossa"
-          ],
-          "catchweight": null,
-          "countryOfOrigin": null,
-          "alcohol": true,
-          "ageRestriction": 18,
-          "medicalQuestionnaireRequired": null,
-          "verifyMode": null,
           "timeRestricted": false,
-          "iconAttributes": [],
+          "alcohol": true,
+          "categoryPath": [
+            "Ofertes",
+            "2es unitats amb descompte"
+          ],
           "imageIds": [
             "8568b45c-c7fe-4e7a-9a6d-8092e9220741"
           ],
@@ -166,69 +129,49 @@
           "brand": "BONPREU",
           "packSizeDescription": "0.4kg",
           "price": {
-            "amount": 4.65,
+            "amount": "4.65",
             "currency": "EUR"
           },
           "promoPrice": {
-            "amount": 4.42,
+            "amount": "4.42",
             "currency": "EUR"
           },
           "unitPrice": {
-            "accessiblePricePerSuffix": null,
             "price": {
-              "amount": 11.63,
+              "amount": "11.63",
               "currency": "EUR"
             },
-            "pricePerSuffix": null,
-            "unit": "fop.price.per.kg"
+            "unit": "fop.price.per.kg",
+            "unitName": "PER_1KG"
           },
           "promoUnitPrice": {
-            "accessiblePricePerSuffix": null,
             "price": {
-              "amount": 11.05,
+              "amount": "11.05",
               "currency": "EUR"
             },
-            "pricePerSuffix": null,
-            "unit": "fop.price.per.kg"
+            "unit": "fop.price.per.kg",
+            "unitName": "PER_1KG"
           },
+          "available": true,
+          "isInCurrentCatalog": true,
           "promotions": [
             {
+              "promoId": "b438eb3b-8a39-4808-ab0f-c8421fbef136",
+              "retailerPromotionId": "223058",
               "description": "5% de descompte",
-              "presentationMode": "DEFAULT",
-              "promoId": "f0247c9f-759d-48f3-9569-9d7c394b5853",
-              "requiredProductQuantity": null,
-              "retailerPromotionId": "218074",
               "type": "OFFER",
+              "presentationMode": "DEFAULT",
               "limitReached": false
             }
           ],
-          "unavailablePromotions": null,
-          "available": true,
-          "maxAvailableQuantity": null,
-          "isInCurrentCatalog": true,
           "isNew": false,
+          "timeRestricted": false,
+          "alcohol": false,
           "categoryPath": [
             "Frescos",
             "Carnisseria",
             "Hamburgueses i picades",
             "Hamburguesa de pollastre"
-          ],
-          "catchweight": null,
-          "countryOfOrigin": null,
-          "alcohol": false,
-          "ageRestriction": null,
-          "medicalQuestionnaireRequired": null,
-          "verifyMode": null,
-          "timeRestricted": false,
-          "iconAttributes": [
-            {
-              "file": "refrigerated",
-              "label": "Refrigerat"
-            },
-            {
-              "file": "glutenFree",
-              "label": "Sense gluten"
-            }
           ],
           "imageIds": [
             "7fec8b10-ce41-4598-8b8f-4060bfb76cd0",
@@ -248,42 +191,67 @@
               "src": "https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/7fec8b10-ce41-4598-8b8f-4060bfb76cd0/500x500.jpg",
               "description": "BONPREU Burger meat de pollastre",
               "imageId": "7fec8b10-ce41-4598-8b8f-4060bfb76cd0"
-            },
-            {
-              "src": "https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/4085ecd4-10c7-4417-adc3-fc11fbd1f567/500x500.jpg",
-              "description": "BONPREU Burger meat de pollastre",
-              "imageId": "4085ecd4-10c7-4417-adc3-fc11fbd1f567"
             }
           ]
         }
-      ]
+      ],
+      "otherProductIds": [],
+      "name": "fop.headertitle.onoffer",
+      "clusterCategories": []
     }
   ],
   "metadata": {
     "nextPageToken": "00000000-0000-4000-8000-000000000001"
   },
   "additionalPageInfo": {
-    "breadcrumb": [],
     "categories": [
       {
-        "categoryId": "c95cfbf2-501d-433f-bae3-10fcef330b11",
-        "imageProductId": "62142e01-a6ef-4ce3-afc5-0cdc6728e557",
-        "localizedMedia": null,
+        "childCategories": [],
         "name": "Frescos",
-        "productCount": 2207,
+        "categoryId": "c95cfbf2-501d-433f-bae3-10fcef330b11",
+        "productCount": 162,
+        "imageProductId": "1cf3b9c9-0d58-4e70-acf0-ff2b24ff042c",
+        "breadcrumbs": [
+          {
+            "name": "Frescos",
+            "categoryId": "c95cfbf2-501d-433f-bae3-10fcef330b11",
+            "retailerCategoryId": "03"
+          }
+        ],
         "retailerCategoryId": "03"
       },
       {
-        "categoryId": "c49d1ef2-bf51-44a7-b631-4a35474a21ac",
-        "imageProductId": "5ced22d2-3f2e-4a88-9d93-235c6789fc1f",
-        "localizedMedia": null,
+        "childCategories": [],
         "name": "Alimentació",
-        "productCount": 3993,
+        "categoryId": "c49d1ef2-bf51-44a7-b631-4a35474a21ac",
+        "productCount": 511,
+        "imageProductId": "5ced22d2-3f2e-4a88-9d93-235c6789fc1f",
+        "breadcrumbs": [
+          {
+            "name": "Alimentació",
+            "categoryId": "c49d1ef2-bf51-44a7-b631-4a35474a21ac",
+            "retailerCategoryId": "01"
+          }
+        ],
         "retailerCategoryId": "01"
       }
     ],
     "filters": [
       {
+        "filterId": "boolean",
+        "label": "boolean",
+        "attributes": [
+          {
+            "filterAttributeId": "new",
+            "label": "new",
+            "selected": false
+          }
+        ],
+        "type": "BOOLEAN"
+      },
+      {
+        "filterId": "brands",
+        "label": "brands",
         "attributes": [
           {
             "filterAttributeId": "ABACUS",
@@ -291,74 +259,80 @@
             "selected": false
           },
           {
-            "filterAttributeId": "HEALTH 4U",
-            "label": "HEALTH 4U",
+            "filterAttributeId": "CARAVAN",
+            "label": "CARAVAN",
             "selected": false
           }
         ],
-        "filterId": "brands",
-        "label": "brands",
         "type": "BRANDS"
       },
       {
+        "filterId": "dietaryAndLifestyle",
+        "label": "Característiques",
         "attributes": [
-          {
-            "filterAttributeId": "new",
-            "label": "Nou",
-            "selected": false
-          },
           {
             "filterAttributeId": "bpBrand",
             "label": "Marca Bonpreu",
             "selected": false
+          },
+          {
+            "filterAttributeId": "eco",
+            "label": "Eco",
+            "selected": false
           }
         ],
-        "filterId": "dietaryAndLifestyle",
-        "label": "Característiques",
         "type": "RETAILER"
       }
     ],
+    "advertisingBanners": [],
+    "breadcrumb": [],
     "sortOptions": [
       {
+        "sortOptionId": "favorite",
         "messageKey": "sorting.option.favorite",
-        "selected": true,
-        "sortOptionId": "relevance"
+        "selected": true
       },
       {
+        "sortOptionId": "pricePerAscending",
         "messageKey": "sorting.option.price.per.ascending",
-        "selected": false,
-        "sortOptionId": "pricePerAscending"
+        "selected": false
       },
       {
+        "sortOptionId": "pricePerDescending",
         "messageKey": "sorting.option.price.per.descending",
-        "selected": false,
-        "sortOptionId": "pricePerDescending"
+        "selected": false
       },
       {
+        "sortOptionId": "priceAscending",
         "messageKey": "sorting.option.price.ascending",
-        "selected": false,
-        "sortOptionId": "priceAscending"
+        "selected": false
       },
       {
+        "sortOptionId": "priceDescending",
         "messageKey": "sorting.option.price.descending",
-        "selected": false,
-        "sortOptionId": "priceDescending"
+        "selected": false
       }
-    ]
+    ],
+    "currentCategory": {
+      "name": "Root",
+      "categoryId": "3d91c51c-1228-4f06-9afe-f31a68c3e740",
+      "productCount": 0,
+      "retailerCategoryId": "root"
+    }
   },
   "missedPromotions": [
     {
+      "promoId": "dc558af9-a3bb-49b7-8fc6-2df45fa3d108",
+      "retailerPromotionId": "223484",
       "countBy": "ALL_PRODUCTS",
       "counters": [
         {
           "productIds": [
-            "889e09fe-1cfd-4bf4-97f2-1fd555193f54"
+            "89570186-cf2d-4777-949a-43e0837c5104"
           ],
-          "requiredProductQuantity": 2
+          "requiredProductQuantity": 3
         }
-      ],
-      "promoId": "f88b15b2-a3e3-4e6e-90f9-44a7a2962d41",
-      "retailerPromotionId": "218560"
+      ]
     }
   ]
 }

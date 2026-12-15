@@ -31,7 +31,6 @@ from .._core.models import (
 )
 from .._core.units import UnitReader
 from .._platforms import ocado
-from ._constants import UNIT_NAMES
 
 __all__ = [
     "BonpreuCatchweight",
@@ -63,8 +62,8 @@ __all__ = [
 
 # the "before" price is prose in a promotion description, in either language
 _PREVIOUS_PRICE = re.compile(r"^\s*(?:abans|antes)\b", re.IGNORECASE)
-# a unit price names its unit twice, as a message key and as a unit name; the
-# promotions listing sends the key alone, so both spellings are read
+# a unit price names its unit twice, as a message key and as a unit name, and
+# either spelling is read
 _UNITS = UnitReader(
     {
         "fop.price.per.each": "ud",
@@ -284,7 +283,6 @@ PARSER: ocado.Parser[BonpreuProduct, BonpreuCategory, BonpreuSearchResult] = (
             product_type=ProductType,
         ),
         units=_UNITS,
-        unit_names=UNIT_NAMES,
         previous_price=_PREVIOUS_PRICE,
     )
 )

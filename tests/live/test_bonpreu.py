@@ -43,6 +43,7 @@ QUERY = "llet"
 PAGES = "/api/webproductpagews"
 SEARCH_PATH = f"{PAGES}/v6/product-pages/search"
 LISTING_PATH = f"{PAGES}/v6/product-pages"
+PROMOTIONS_PATH = f"{LISTING_PATH}/promotions"
 ROW = "$.productGroups[].decoratedProducts[]"
 
 # what only some rows carry: an advert and its campaign on a sponsored row,
@@ -220,7 +221,7 @@ def test_promotions_return_a_page_and_a_token(
     assert any(row.promotions for row in page.products)
     assert page.next_cursor
     assert_no_drift(
-        module_recorder.last_json("/v1/pages/promotions"),
+        module_recorder.last_json(PROMOTIONS_PATH),
         read_fixture(STORE, "promotions.json"),
         label="promotions",
         ignore=LISTING_OPTIONAL,

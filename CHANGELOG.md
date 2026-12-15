@@ -6,6 +6,8 @@ this project follows [semantic versioning](https://semver.org/).
 
 ### fixed
 
+- bonpreu and alcampo: `get_promotions` and `get_offers` work again. both storefronts withdrew `/api/product-listing-pages/v1/pages/promotions`, which answered http 404, and serve their promotions page from `/api/webproductpagews/v6/product-pages/promotions`. the new listing takes its region from the session, sends every `unitName`, and names its default order `favorite` in `sort_options` instead of `relevance`, and `group_type` on its rows is `on_offer` instead of `ON_OFFER`. on alcampo these calls now go to the product pages service, whose requests the waf budget counts.
+- bonpreu and alcampo: `get_promotions` raises `ConfigurationError` when given both `category_id` and `retailer_category_id`, or a `sort` the listing does not offer, such as any order but `favorite` on alcampo's whole-shop promotions, which the storefront ignores.
 - lidl: `get_offers` and `get_campaign_products` return the campaign's products again. lidl moved its campaign pages from `/c/<slug>/a<id>` to `/c/store/<slug>/a<id>` and answers the old address with a redirect, which the client does not follow, so every campaign came back empty. a campaign page that redirects now raises `TransportError` instead of reading as a campaign without products.
 - lidl: an upcoming lidl plus price is now listed in `LidlProduct.future_prices`. lidl wraps it with its badge texts like the current lidl plus price, and the wrapper was read as an empty price, so a tile priced only for lidl plus members next week had no price at all.
 
