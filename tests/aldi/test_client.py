@@ -25,7 +25,7 @@ from tests.harness import _aldi_handler
 STORE = "aldi"
 ALGOLIA = "https://l9knu74io7-dsn.algolia.net/1/indexes"
 SITE = "https://www.aldi.es"
-KEY = "83df5acd172c42ab174afa4583232b5d"
+KEY = "ce57ef9c77d20011a2f2ac9e5ea19b39"
 LEAF = "lacteos-y-huevos/leche-y-bebidas-vegetales"
 
 Handler = Callable[[httpx.Request], httpx.Response]

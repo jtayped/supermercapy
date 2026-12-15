@@ -81,7 +81,7 @@ the client does not pace itself by default, because neither the site nor algolia
 
 **the islands from a postcode.** `07` maps to the balearic region, `35` and `38` to the canary one, and every other province to the península. aldi's region picker offers only those three, so ceuta (`51`), which has no aldi store, and melilla (`52`), which has one, get the península prices. that is the client's reading of the picker, not something aldi states.
 
-**the key is pinned.** the search-only key is a constant, `ALGOLIA_API_KEY`, copied from the site's category bundle, where it has not changed since the reconnaissance. reading it from the bundle at run time would cost two more requests per client and depend on a hashed file name and minified code. a rejected key raises `AuthenticationError` naming the constant, and the live tests check the bundle still carries it.
+**the key is pinned.** the search-only key is a constant, `ALGOLIA_API_KEY`, and it is the one a search on `www.aldi.es` sends from the browser as `x-algolia-api-key`. the site's scripts also hold a second key that its pages never send. reading the key at run time would cost a page and every script it loads, 18 in december 2026, and would still leave the client to guess between the two. a rejected key raises `AuthenticationError` naming the constant, and the live tests check that the site's scripts still carry the pinned key and no unknown one.
 
 **no languages but spanish.** the site serves spanish only.
 
