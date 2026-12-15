@@ -54,7 +54,7 @@ with Bonarea(language="ca") as bonarea:
 
 **the warm-up exists for search alone.** search is the one endpoint that ignores the language in the path and reads it from the session instead, so a cookieless client gets catalan answers to a spanish query. the client fetches the language's home page once to set that cookie, and only when a search is about to ask for it. browsing never pays for a warm-up, and a search that fails leaves the session unprimed so the next one warms again.
 
-**nothing paginates.** the storefront takes no page, size or sort parameter, and answers a query with every hit and a category with every article. the client therefore slices pages itself, so walking a cursor re-requests the same response. use `iter_search`, which streams the single response it already has. it validates `page_size` and then ignores it, because there is nothing to fetch.
+**nothing paginates.** the storefront takes no page, size or sort parameter, and answers a query with every hit and a category with every article. the client therefore slices pages itself, so every page of a cursor walk is a new request, and the order can change between requests: a walk by cursor can repeat or skip a product. use `iter_search`, which reads one response and so cannot. it validates `page_size` and then ignores it, because there is nothing to fetch.
 
 **a missing article is an http 200.** an unknown id comes back as `{"article": null}` with a success status, which the client turns into `NotFoundError`. an unknown product sheet is not empty either. it is a rendered "this product does not exist" page flagged only by `"success": false`, and the client treats it the same way, as it does an empty one.
 
@@ -77,6 +77,8 @@ with Bonarea(language="ca") as bonarea:
 **the units are kg, l, u., m and d.** each may carry one trailing dot or two, `k.` is a kilogram too, and `d.` is a dose of detergent. `price.reference` reads all of them. `€/ml.` is on figures that are per litre, such as 12,17 € for 200 ml labelled 60,85 €/ml., and it was on all 44 priced rows that carried it in the october 2026 catalog, so `ml.` reads per litre. a row whose `unitPrice` is an empty string, common on loose produce, has no reference.
 
 **badges are catalan in both locales.** the badge vocabulary is a fixed catalan constant whatever language you ask in. known ones become `supermercapy.bonarea.Characteristic` members, and an unknown one stays a plain string instead of being dropped.
+
+**products sold by weight carry a badge.** `PES_VARIABLE`, `Characteristic.VARIABLE_WEIGHT`, is on products sold by weight, such as trays of fresh meat, cut cheese, vegetables, fish and cured ham, whose `pack_size_text` is a weight such as `aprox. 561 g`. the storefront marks those prices as approximate, so they are `is_variable_weight` and their price is `is_approximate`. `price.amount` is the estimate for that weight, and `price.reference` is the price per kilogram.
 
 **the label data is html inside json.** ingredients, allergens, storage and the nutrition table arrive as `<strong>`-headed blocks and html tables inside json strings. the client parses them with the stdlib and keeps the original blobs on the model as a fallback. headings arrive html-escaped in catalan, and the parser keeps the storefront's closing footnote out of the last section.
 

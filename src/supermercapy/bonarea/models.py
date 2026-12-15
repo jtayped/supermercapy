@@ -94,6 +94,7 @@ class Characteristic(StrEnum):
     LOCALLY_SOLD = "VENDA_PROXIMITAT"
     PRICE_DROP = "BAIXADA_PREU"
     NEW = "NOU_PRODUCTE"
+    VARIABLE_WEIGHT = "PES_VARIABLE"
 
 
 # the section headings observed in ``generalInfo`` and ``extendedInfo``, in
@@ -165,6 +166,8 @@ class BonareaPrice(Price):
     records, so ``previous``, ``tax_percentage`` and ``discount_percentage``
     are always ``None``; :attr:`Characteristic.PRICE_DROP` is the only signal
     that a price has fallen, and it sets ``is_discounted``.
+    :attr:`Characteristic.VARIABLE_WEIGHT` sets ``is_approximate``: ``amount``
+    is then an estimate for the approximate weight in ``pack_size_text``.
     """
 
     selling_unit: str | None = None
@@ -394,7 +397,7 @@ def _price(data: JsonObject, *, characteristics: tuple[str, ...]) -> BonareaPric
         unit_price_text=unit_price_text,
         reference=_UNITS.unit_price_from_text(unit_price_text),
         is_discounted=Characteristic.PRICE_DROP in characteristics,
-        is_approximate=as_boolean(data.get("isAnApproximatePrice")) or False,
+        is_approximate=Characteristic.VARIABLE_WEIGHT in characteristics,
         selling_unit=as_text(data.get("euroUnit")) or None,
         raw_discount=as_decimal(data.get("discount")),
     )
@@ -552,7 +555,7 @@ def parse_product(data: object) -> BonareaProduct:
         usage=general.get("usage"),
         nutrition=parse_nutrition(as_text(value.get("extendedInfo"))),
         is_new=Characteristic.NEW in characteristics,
-        is_variable_weight=as_boolean(value.get("isAnApproximatePrice")) or False,
+        is_variable_weight=Characteristic.VARIABLE_WEIGHT in characteristics,
         characteristics=characteristics,
         variants=tuple(
             parse_variant_group(item) for item in as_items(value.get("agrupacions"))

@@ -367,6 +367,7 @@ def test_an_upcoming_member_price_is_read_through_its_wrapper() -> None:
                                     "price": 1.69,
                                     "oldPrice": 2.19,
                                     "startDate": "2026-10-11T22:00Z",
+                                    "packaging": {"text": "2 kg"},
                                 },
                                 "lidlPlusText": "Con Lidl Plus",
                                 "highlightText": "-22%",
@@ -386,6 +387,7 @@ def test_an_upcoming_member_price_is_read_through_its_wrapper() -> None:
     assert upcoming.is_member_price is True
     assert upcoming.member_text == "Con Lidl Plus"
     assert upcoming.highlight_text == "-22%"
+    assert product.pack_size_text == product.packaging_text == "2 kg"
 
 
 # --------------------------------------------------------------------- product

@@ -6,8 +6,12 @@ this project follows [semantic versioning](https://semver.org/).
 
 ### fixed
 
+- eroski, caprabo: `search_products` without a `page_size` returns the whole storefront page, which holds 21 rows at times. it was cut at 20, so the cursor pointed back into the same page and `iter_search` asked for that page twice to read its last row.
+- lidl: a product priced only for a coming week now has its `pack_size_text` and `packaging_text`, read from its future price. lidl publishes the pack size inside the price, so both were `None` for nearly every product of `get_offers(week="next")`, and of the current page from sunday on.
 - lidl: `get_offers` and `get_campaign_products` return the campaign's products again. lidl moved its campaign pages from `/c/<slug>/a<id>` to `/c/store/<slug>/a<id>` and answers the old address with a redirect, which the client does not follow, so every campaign came back empty. a campaign page that redirects now raises `TransportError` instead of reading as a campaign without products.
 - lidl: an upcoming lidl plus price is now listed in `LidlProduct.future_prices`. lidl wraps it with its badge texts like the current lidl plus price, and the wrapper was read as an empty price, so a tile priced only for lidl plus members next week had no price at all.
+- aldi: the client now sends the algolia key the site's own search sends. algolia still accepts the key it sent before, but the site's pages do not send it. the error for a rejected key now says where to read the current one.
+- bonàrea: products sold by weight are now `is_variable_weight` and their price is `is_approximate`, read from the storefront's `PES_VARIABLE` badge, which is also `Characteristic.VARIABLE_WEIGHT`. both came from the `isAnApproximatePrice` field, which bonàrea has dropped and which was false on fresh meat sold by weight, so every product read as fixed weight.
 
 ## [0.1.0] - 2026-10-06
 
