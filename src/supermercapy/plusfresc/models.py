@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from enum import IntEnum, StrEnum
 from types import MappingProxyType
 
@@ -76,14 +76,19 @@ __all__ = [
 ]
 
 _HUNDRED = Decimal(100)
+_CENT = Decimal("0.01")
 _LARGE_SUFFIX = "_gran"
 
 # the category id promo pseudo-categories carry in place of a real parent.
 _UNUSED_CATEGORY = "Field not used"
 # an "m for n" campaign, whose qty_required is the units the deal needs; the
-# "CategoXXX_" bundles send values such as 0, 1000 and 2000 there that match
-# no condition the storefront shows, so theirs is not read
+# "CategoXXX_" bundles send the units of an item's own multi-buy in one listing
+# and thousandths of the units the bundle holds in another, so theirs is not read
 _MULTIBUY_PREFIX = "CategoMxN_"
+# a bundle's own catalan label. an item that is also in a multi-buy shows the
+# multi-buy's wording in its place, and only that tells its average price from
+# an ordinary price cut
+_BUNDLE_LABEL = "Promoció"
 
 
 class TextType(IntEnum):
@@ -198,8 +203,10 @@ class PlusfrescPromotion(Promotion):
     campaign adds ``id``, ``requires_quantity`` and the other item ids that
     count toward it. ``requires_quantity`` is the number of units an "m for
     n" deal needs, such as 2 for "la 2ª ut. al 50%", and ``None`` on the
-    ``CategoXXX_`` bundles, whose quantity field matches nothing the
-    storefront shows.
+    ``CategoXXX_`` bundles, whose quantity field changes meaning from one
+    listing to another. ``price`` is what one unit comes out at with the offer;
+    on a multi-buy that is an average, and the product's own ``price`` keeps
+    what a single unit costs.
     """
 
     end_date: date | None = None
@@ -477,15 +484,35 @@ def parse_format(data: object) -> PlusfrescFormat | None:
     )
 
 
+def _is_multibuy(value: JsonObject) -> bool:
+    """say whether ``new_value_cents`` is an average that takes several units."""
+
+    campaign = (as_text(value.get("promo_id")) or "").strip()
+    if not campaign:
+        return False
+    if campaign.startswith(_MULTIBUY_PREFIX):
+        return True
+    label = texts_of(value.get("texts"), TextType.PROMOTION).get("ca")
+    return label != _BUNDLE_LABEL
+
+
 def _price(value: JsonObject, *, ends_at: datetime | None) -> Price:
     listed = as_cents(value.get("value_cents"))
     reduced = as_cents(value.get("new_value_cents"))
+    unit_price = as_cents(value.get("value_x_unit"))
+    if _is_multibuy(value):
+        # the storefront divides the average by the pack size, so the same
+        # ratio that leads back to the listed price restates the unit price
+        if unit_price is not None and listed is not None and reduced:
+            unit_price = (unit_price * listed / reduced).quantize(
+                _CENT, rounding=ROUND_HALF_UP
+            )
+        reduced = None
     discounted = reduced is not None and reduced != listed
     amount = reduced if reduced is not None else listed
     discount: Decimal | None = None
     if discounted and listed is not None and amount is not None and listed > 0:
-        discount = ((listed - amount) / listed * _HUNDRED).quantize(Decimal("0.01"))
-    unit_price = as_cents(value.get("value_x_unit"))
+        discount = ((listed - amount) / listed * _HUNDRED).quantize(_CENT)
     unit_price_unit = as_text(value.get("unit_measure")) or None
     return Price(
         amount=amount,
@@ -495,7 +522,7 @@ def _price(value: JsonObject, *, ends_at: datetime | None) -> Price:
         reference=_UNITS.unit_price(unit_price, unit_price_unit),
         is_discounted=discounted,
         discount_percentage=discount,
-        valid_until=ends_at,
+        valid_until=ends_at if discounted else None,
     )
 
 

@@ -6,6 +6,8 @@ this project follows [semantic versioning](https://semver.org/).
 
 ### fixed
 
+- plusfresc: a multi-buy such as "la 2ª unitat al 70%" no longer lowers `price`. `price.amount` was the average over the units the deal needs, reported as a discount on the listed price, so an item that costs 3.79 read 2.46. it is now the listed price, with `previous` and `discount_percentage` set to `None` and `is_discounted` to `False`, and `unit_price` and `reference` are restated to match. the average stays in the promotion's `price`, next to `requires_quantity`. ordinary markdowns read as before.
+- plusfresc: `price.valid_until` is `None` on any row whose price an offer does not lower. the end of the offer stays in the promotion's `ends_at`.
 - eroski, caprabo: `search_products` without a `page_size` returns the whole storefront page, which holds 21 rows at times. it was cut at 20, so the cursor pointed back into the same page and `iter_search` asked for that page twice to read its last row.
 - lidl: a product priced only for a coming week now has its `pack_size_text` and `packaging_text`, read from its future price. lidl publishes the pack size inside the price, so both were `None` for nearly every product of `get_offers(week="next")`, and of the current page from sunday on.
 - lidl: `get_offers` and `get_campaign_products` return the campaign's products again. lidl moved its campaign pages from `/c/<slug>/a<id>` to `/c/store/<slug>/a<id>` and answers the old address with a redirect, which the client does not follow, so every campaign came back empty. a campaign page that redirects now raises `TransportError` instead of reading as a campaign without products.
