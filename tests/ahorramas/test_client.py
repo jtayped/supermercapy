@@ -316,6 +316,18 @@ def test_get_offers_walks_the_offers_branch_to_its_end() -> None:
     assert {request.url.params["cgid"] for request in requests} == {"ofertas"}
 
 
+def test_an_empty_offers_branch_is_no_offers_rather_than_not_found() -> None:
+    requests: list[httpx.Request] = []
+    # a category the store knows and lists nothing under still names itself
+    page = read_fixture(STORE, "listing_end.html")
+    empty = httpx.Response(200, html=page.replace("cordero_y_cabrito", "ofertas"))
+
+    with replying(empty, requests) as client:
+        assert client.get_offers() == ()
+
+    assert [request.url.params["cgid"] for request in requests] == ["ofertas"]
+
+
 # -------------------------------------------------------------------- failures
 
 

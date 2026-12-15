@@ -2,11 +2,11 @@
 
 covers every public method once except two walks: search and its offset
 cursor, product detail, a missing product, the category menu, one category, an
-unknown category, one page of the offers branch, the first rows of a catalog
-walk, and a thumbnail download. ``get_offers`` walks between one and one and a
-half thousand offers and ``get_catalog`` about 4,600 products, a megabyte per
-hundred, so both are left out; the offers branch is read one page deep through
-``get_category_products`` instead.
+unknown category, one page of the offers branch, the first page of a catalog
+walk with its promotions, and a thumbnail download. ``get_offers`` walks
+between one and one and a half thousand offers and ``get_catalog`` about 4,600
+products, a megabyte per hundred, so both are left out; the offers branch is
+read one page deep through ``get_category_products`` instead.
 
 one module-scoped client makes ten requests, about 2.7 mb decompressed and
 190 kb on the wire: the home page's menu at close to 800 kb, grid pages of
@@ -37,6 +37,7 @@ from supermercapy.ahorramas import (
     AhorramasProduct,
     AhorramasSearchResult,
 )
+from supermercapy.ahorramas._constants import OFFERS_CATEGORY
 from tests.conftest import read_fixture
 from tests.drift import assert_no_drift
 from tests.live.conftest import RecordingTransport, live_options
@@ -105,6 +106,14 @@ def first_page(ahorramas: Ahorramas) -> AhorramasSearchResult:
 @pytest.fixture(scope="module")
 def tree(ahorramas: Ahorramas) -> tuple[AhorramasCategory, ...]:
     return ahorramas.get_categories()
+
+
+@pytest.fixture(scope="module")
+def catalog_rows(ahorramas: Ahorramas) -> list[AhorramasProduct]:
+    """return the first page of a catalog walk, which is one request."""
+
+    size = ahorramas.max_page_size
+    return list(itertools.islice(ahorramas.iter_catalog(), size))
 
 
 # ---------------------------------------------------------------------- search
@@ -184,7 +193,6 @@ def test_a_missing_product_is_not_found(
 
 def test_the_menu_holds_the_whole_tree(tree: tuple[AhorramasCategory, ...]) -> None:
     assert len(tree) >= 8
-    assert "ofertas" in {root.id for root in tree}
     for root in tree:
         assert root.name
         assert root.level == 1
@@ -218,24 +226,50 @@ def test_an_unknown_category_is_not_found(ahorramas: Ahorramas) -> None:
         ahorramas.get_category_products("no_existe_supermercapy", page_size=1)
 
 
-def test_the_offers_branch_lists_promoted_products(ahorramas: Ahorramas) -> None:
-    page = ahorramas.get_category_products("ofertas", page_size=12)
+def test_the_offers_branch_lists_promoted_products(
+    ahorramas: Ahorramas, tree: tuple[AhorramasCategory, ...]
+) -> None:
+    # raises NotFoundError if the store retires the id get_offers walks
+    page = ahorramas.get_category_products(OFFERS_CATEGORY, page_size=12)
 
-    assert len(page.products) == 12
+    # the store can empty the branch and take it off the menu, so only a
+    # branch the menu shows has to list products
+    if OFFERS_CATEGORY in {root.id for root in tree}:
+        assert page.products
     # the store files the odd product under offers with an empty promotion
-    # block and no struck-through price
-    promoted = [
-        row for row in page.products if row.promotions or row.price.is_discounted
-    ]
-    assert len(promoted) >= 9
+    # block and no struck-through price; the ratio tells a full offers page
+    # from the plain catalog
+    if len(page.products) == 12:
+        promoted = [
+            row for row in page.products if row.promotions or row.price.is_discounted
+        ]
+        assert len(promoted) >= 9
 
 
-def test_a_catalog_walk_starts_at_the_root(ahorramas: Ahorramas) -> None:
-    rows = list(itertools.islice(ahorramas.iter_catalog(), 3))
-
-    assert len(rows) == 3
-    for row in rows:
+def test_a_catalog_walk_starts_at_the_root(
+    ahorramas: Ahorramas, catalog_rows: list[AhorramasProduct]
+) -> None:
+    assert len(catalog_rows) == ahorramas.max_page_size
+    for row in catalog_rows:
         assert_row(row)
+
+
+def test_promotions_are_read_wherever_a_product_is_listed(
+    catalog_rows: list[AhorramasProduct],
+) -> None:
+    # promotions sit on the tiles of every listing, so this holds while the
+    # offers branch is empty
+    promotions = [promotion for row in catalog_rows for promotion in row.promotions]
+
+    assert promotions
+    assert any(promotion.price is not None for promotion in promotions)
+    for promotion in promotions:
+        assert promotion.description
+        # a multi-buy such as "compra 2 unidades y paga 1" states no price
+        assert promotion.price is None or promotion.price > 0
+        assert promotion.starts_at is not None and promotion.ends_at is not None
+        assert promotion.starts_at <= promotion.ends_at
+    assert any(row.price.is_discounted for row in catalog_rows)
 
 
 def test_download_saves_a_thumbnail(
