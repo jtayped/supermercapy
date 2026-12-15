@@ -24,9 +24,9 @@ CATEGORY_PATH = f"{SUPERMARKET_PATH}/c/{{category_id}}/c"
 DEFAULT_CATALOG = "food"
 CATALOGS = frozenset({"food", "cellar", "nonfood"})
 
-# the cloudflare gate in front of www.carrefour.es is a user-agent check: any
-# string that parses as a real browser passes, and curl, python-httpx and a
-# bare "Mozilla/5.0" do not. the tls fingerprint is not inspected.
+# cloudflare, in front of www.carrefour.es, refuses a user agent that does not
+# parse as a real browser, such as curl, python-httpx or a bare "Mozilla/5.0".
+# a browser string is necessary but not sufficient: it can be refused too.
 BROWSER_USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"

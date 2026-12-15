@@ -50,7 +50,7 @@ class NotFoundError(TransportError):
 
 
 class NotAvailableError(NotFoundError):
-    """the resource exists but is not offered by the selected store or zone."""
+    """the resource exists but the selected store, zone or sale point lacks it."""
 
 
 class OutOfCoverageError(TransportError):

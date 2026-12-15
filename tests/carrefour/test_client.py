@@ -14,6 +14,7 @@ from supermercapy import (
     ConfigurationError,
     InvalidResponseError,
     Language,
+    NotAvailableError,
     NotFoundError,
     OutOfCoverageError,
     RetryPolicy,
@@ -164,7 +165,7 @@ def test_the_three_search_languages_are_separate_indexes() -> None:
 
 
 def test_the_default_user_agent_is_a_browser_string() -> None:
-    # the cloudflare gate is a user-agent check: a library string is a 403
+    # cloudflare answers a library string with a 403
     assert Carrefour.default_user_agent.startswith("Mozilla/5.0")
     assert "Chrome/" in Carrefour.default_user_agent
     assert "supermercapy" not in Carrefour.default_user_agent
@@ -231,7 +232,7 @@ def test_a_waf_block_is_never_retried() -> None:
     ):
         client.get_home()
     assert raised.value.status_code == 403
-    # one request, no warm-up retry: the rule will not clear
+    # one request, no warm-up retry: a new session does not lift the rule
     assert len(requests) == 1
 
 
@@ -450,6 +451,81 @@ def test_any_redirect_out_of_the_food_catalog_is_not_found(location: str) -> Non
         f"{SITE}/supermercado",
         f"{SITE}/supermercado/p/R-999999999/p",
     ]
+
+
+CANONICAL = "/supermercado/leche-semidesnatada-carrefour-brik-1-l/R-521007071/p"
+CATEGORY = "/supermercado/la-despensa/lacteos/leche/cat20093/c"
+
+
+def redirecting_to_category(
+    requests: list[httpx.Request], *, drop_ean: bool = False
+) -> Any:
+    """a storefront whose page for the brik redirects to its category."""
+
+    index = read_fixture(STORE, "lookup_brik.json")
+    if drop_ean:
+        index["catalog"]["content"][0]["ean13"] = None
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if request.url.path == CANONICAL:
+            return httpx.Response(301, request=request, headers={"Location": CATEGORY})
+        if request.url.host == "api.empathy.co":
+            return httpx.Response(200, request=request, json=index)
+        return HARNESSES[STORE].handler(request)
+
+    return handler
+
+
+def test_a_product_that_redirects_to_its_category_is_not_available() -> None:
+    requests: list[httpx.Request] = []
+    handler = redirecting_to_category(requests)
+    with canned(handler) as client, pytest.raises(NotAvailableError, match="category"):
+        client.get_product("521007071")
+    # the listing behind the last redirect is never fetched
+    assert urls(requests) == [
+        f"{SITE}/supermercado",
+        f"{SITE}/supermercado/p/R-521007071/p",
+        f"{SITE}{CANONICAL}",
+    ]
+
+
+def test_a_barcode_lookup_falls_back_to_the_search_row_when_the_page_is_gone() -> None:
+    requests: list[httpx.Request] = []
+    handler = redirecting_to_category(requests)
+    with canned(handler) as client:
+        product = client.get_product_by_ean("8431876011937")
+    assert product.id == "521007071"
+    assert product.ean == "8431876011937"
+    assert product.price.amount is not None
+    # only the page publishes these, so the row leaves them unknown
+    assert product.nutrition is None
+    assert product.stock is None
+    assert product.app_price is None
+    assert product.details == ()
+    assert product.review_rating is None
+    assert urls(requests) == [
+        f"{INDEX}/search?query=8431876011937&lang=es&catalog=food"
+        f"&rows=1&start=0&store={SALE_POINT}",
+        f"{SITE}/supermercado",
+        f"{SITE}/supermercado/p/R-521007071/p",
+        f"{SITE}{CANONICAL}",
+    ]
+
+
+def test_a_barcode_lookup_without_a_row_barcode_cannot_fall_back() -> None:
+    requests: list[httpx.Request] = []
+    handler = redirecting_to_category(requests, drop_ean=True)
+    with canned(handler) as client, pytest.raises(NotAvailableError):
+        client.get_product_by_ean("8431876011937")
+
+
+def test_a_product_page_without_a_product_is_an_invalid_response() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, request=request, html=page('{"pdp": {}}'))
+
+    with canned(handler) as client, pytest.raises(InvalidResponseError):
+        client.get_product("521007071")
 
 
 def test_a_redirect_that_drops_the_query_keeps_the_listing_page() -> None:
@@ -836,8 +912,10 @@ def test_stock_always_carries_a_session_and_never_a_store() -> None:
 
 
 def test_stock_for_an_unlisted_product_is_not_found() -> None:
-    with canned() as client, pytest.raises(NotFoundError):
+    with canned() as client, pytest.raises(NotFoundError, match="sale point") as raised:
         client.get_stock("714713105")
+    # an empty proxied search does not prove that the product exists elsewhere
+    assert not isinstance(raised.value, NotAvailableError)
 
 
 def test_photos_are_downloaded_at_any_width(tmp_path: Any) -> None:

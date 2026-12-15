@@ -8,11 +8,14 @@ department menu with every department's aisles, a leaf, an aisle, an offset
 page and an unknown category, one listing page by url, the home carousels,
 both image downloads, and a catalan and an english search.
 
-one module-scoped client makes about forty requests: seven rendered pages of
-250 to 500 kb counting the warm-up, two redirects, eleven small menu calls,
-five storefront json calls, eleven index calls and two images, about three
-megabytes in all. the catalog is not covered: carrefour's sitemaps answer
-every client with cloudflare's interactive challenge since october 2026.
+the storefront can refuse a whole run while the search index and the image
+host answer. the module's client binds by sale point id, which sends no
+request, so a refusal skips only the tests that read the storefront.
+
+the module-scoped client and the one that binds a postcode make about forty
+requests together, about three megabytes, most of it rendered pages of 250 to
+500 kb. the catalog is not covered: carrefour's sitemaps answer every client
+with cloudflare's interactive challenge since october 2026.
 """
 
 from __future__ import annotations
@@ -38,6 +41,9 @@ from tests.live.conftest import RecordingTransport, live_options
 
 STORE = "carrefour"
 POSTAL_CODE = "28232"
+# a drive the postcode binds to. the index answers an id it does not know
+# with http 400
+SALE_POINT = "004737"
 QUERY = "leche"
 INDEX = "api.empathy.co"
 SITE = "www.carrefour.es"
@@ -108,9 +114,9 @@ def assert_row(product: CarrefourProduct) -> None:
 
 @pytest.fixture(scope="module")
 def carrefour(module_recorder: RecordingTransport) -> Iterator[Carrefour]:
-    with Carrefour.from_postal_code(
-        POSTAL_CODE, **live_options(module_recorder)
-    ) as client:
+    # binding by id sends no request, so a refused storefront skips only the
+    # tests that read it
+    with Carrefour(SALE_POINT, **live_options(module_recorder)) as client:
         yield client
 
 
@@ -120,8 +126,24 @@ def first_page(carrefour: Carrefour) -> CarrefourSearchResult:
 
 
 @pytest.fixture(scope="module")
-def product(carrefour: Carrefour, first_page: CarrefourSearchResult) -> Any:
-    return carrefour.get_product(first_page.products[0].id)
+def offered(carrefour: Carrefour, first_page: CarrefourSearchResult) -> Any:
+    """a search hit that the storefront session's own sale point has in stock.
+
+    the search answers for the bound sale point, product pages and stock for
+    the session's, and only a product in stock there has a page. a rendered
+    listing answers for the session too, so its cards tell which hits qualify.
+    """
+
+    listing = carrefour.get_category(first_page.products[0].category_ids[0])
+    in_stock = {card.id for card in listing.products if card.stock}
+    hits = [row for row in first_page.products if row.id in in_stock]
+    assert hits, f"no hit for {QUERY!r} is in stock on the first page of {listing.id}"
+    return hits[0]
+
+
+@pytest.fixture(scope="module")
+def product(carrefour: Carrefour, offered: CarrefourProduct) -> Any:
+    return carrefour.get_product(offered.id)
 
 
 @pytest.fixture(scope="module")
@@ -146,11 +168,12 @@ def aisle_page(carrefour: Carrefour, aisle: CarrefourCategory) -> CarrefourCateg
 # --------------------------------------------------------------------- binding
 
 
-def test_from_postal_code_binds_a_drive(
-    carrefour: Carrefour, module_recorder: RecordingTransport
-) -> None:
-    assert isinstance(carrefour.sale_point, str) and carrefour.sale_point
-    assert carrefour.store_id == carrefour.sale_point
+def test_from_postal_code_binds_a_drive(module_recorder: RecordingTransport) -> None:
+    with Carrefour.from_postal_code(
+        POSTAL_CODE, **live_options(module_recorder)
+    ) as client:
+        assert isinstance(client.sale_point, str) and client.sale_point
+        assert client.store_id == client.sale_point
     assert_no_drift(
         module_recorder.last_json("/stores-location/", host=SITE),
         read_fixture(STORE, "stores_location.json"),
@@ -247,12 +270,12 @@ def test_suggest_returns_completions(
 
 def test_get_product_follows_the_canonical_redirect(
     product: CarrefourProduct,
-    first_page: CarrefourSearchResult,
+    offered: CarrefourProduct,
     module_recorder: RecordingTransport,
 ) -> None:
-    assert product.id == first_page.products[0].id
+    assert product.id == offered.id
     assert_row(product)
-    assert product.ean == first_page.products[0].ean
+    assert product.ean == offered.ean
     assert product.slug
     assert product.photos
     assert product.category_path
@@ -295,12 +318,12 @@ def test_get_product_by_ean_finds_the_same_product(
 
 def test_get_stock_reads_the_proxied_search(
     carrefour: Carrefour,
-    first_page: CarrefourSearchResult,
+    offered: CarrefourProduct,
     module_recorder: RecordingTransport,
 ) -> None:
-    stock = carrefour.get_stock(first_page.products[0].id)
+    stock = carrefour.get_stock(offered.id)
 
-    assert stock is None or (isinstance(stock, int) and stock >= 0)
+    assert isinstance(stock, int) and stock >= 0
     exchange = module_recorder.last("/search-api/query/v1/search", host=SITE)
     assert exchange.request.url.params["session"]
     assert_no_drift(

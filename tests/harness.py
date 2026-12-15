@@ -638,7 +638,7 @@ def _condis_handler(request: httpx.Request) -> httpx.Response:
     return _condis_storefront(request)
 
 
-_ALDI_KEY = "83df5acd172c42ab174afa4583232b5d"
+_ALDI_KEY = "ce57ef9c77d20011a2f2ac9e5ea19b39"
 _ALDI_RECORDS = {
     "995700": "product.json",
     "856703": "product_two_windows.json",

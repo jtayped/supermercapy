@@ -82,15 +82,18 @@ jobs:
           set -o pipefail
           pytest "tests/live/test_${STORE}.py" --live --no-cov -p no:cacheprovider \
             -rs -q 2>&1 | tee contract.log
-      - name: Tell a run the store refused throughout apart
+      - name: Tell a run the store mostly refused apart
         id: verdict
         if: steps.contract.outcome == 'success'
         run: |
           # a block or a challenge skips a test as inconclusive. some skips are
-          # normal under a waf budget, but a run with no pass at all means the
-          # store refused us throughout and says nothing about its contract
+          # normal under a waf budget, but a run that skipped more tests than
+          # it passed means the store refused us for most of it and says
+          # little about its contract
           summary=$(tail -n 1 contract.log)
-          if [[ "${summary}" == *skipped* && "${summary}" != *passed* ]]; then
+          [[ "${summary}" =~ ([0-9]+)\ passed ]] && passed=${BASH_REMATCH[1]}
+          [[ "${summary}" =~ ([0-9]+)\ skipped ]] && skipped=${BASH_REMATCH[1]}
+          if [ "${skipped:-0}" -gt "${passed:-0}" ]; then
             echo "inconclusive=true" >> "${GITHUB_OUTPUT}"
           fi
       - name: Open or update the store's issue
@@ -109,9 +112,9 @@ jobs:
           labels=()
           if [ "${INCONCLUSIVE}" = "true" ]; then
             title="live contract inconclusive: ${STORE}"
-            outcome="was refused on every test"
+            outcome="was refused on most tests"
             gh label create inconclusive --color ededed --force \
-              --description "the live contract could not reach the store"
+              --description "the live contract could not reach the store for most tests"
             labels=(--label inconclusive)
           else
             title="live contract failing: ${STORE}"

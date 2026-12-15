@@ -31,6 +31,7 @@ from supermercapy._core.html import attribute_values
 from supermercapy.lidl import (
     LidlCategory,
     LidlLeaflet,
+    LidlPrice,
     LidlProduct,
     OfferWeek,
     PriceZone,
@@ -48,10 +49,13 @@ SHOP_QUERY = "taladro"
 SEARCH_PATH = "/q/api/search"
 
 # fields a tile or a detail carries only for some products: a variant's parent
-# and variant ids, a brand, ratings, a member price, a promotional price
-# window, a discount and the price it cuts, which a tile priced for next week
-# lacks, a price announced for a coming week, and the store-availability
-# preview of a product not yet on sale.
+# and variant ids, a brand, ratings, and the store-availability preview of a
+# product not yet on sale. a price's keys follow its state: an upcoming product
+# has no current price, an open-ended price no end date, and a full price no
+# discount. so ``assert_prices_match`` compares the region and zone prices over a
+# whole listing instead, and ``assert_same_prices`` a detail with its tile. the
+# bare ``price`` is a summary the client uses only as a fallback, and it is not
+# compared.
 PRODUCT_OPTIONAL = (
     "brand",
     "categorySecondaryPath",
@@ -59,21 +63,12 @@ PRODUCT_OPTIONAL = (
     "variantId",
     "ratings",
     "keyfacts.description",
-    "price.discount",
-    "price.hasZeroVat",
-    "price.oldPrice",
-    "price.showEndDate",
-    "price.startDate",
-    "price.tax",
-    "regionsPrices[].currentLidlPlusPrice",
-    "regionsPrices[].currentPrice.discount",
-    "regionsPrices[].currentPrice.oldPrice",
-    "regionsPrices[].futurePrices",
+    "price",
+    "regionsPrices",
+    "zones[].currentPrice",
     "storeFacts.showStoreAvailability",
     "storeFacts.showStoreAvailabilityPreview",
     "storeFacts.storeStartDate",
-    "zones[].currentPrice.discount",
-    "zones[].currentPrice.oldPrice",
 )
 
 # objects keyed by image hash, price band, region id, delivery zone, or leaflet
@@ -112,6 +107,74 @@ def tiles(page: str) -> list[Any]:
     ]
 
 
+def prices(document: Any) -> list[Any]:
+    """return every price object in ``document``, wherever it sits."""
+
+    if isinstance(document, dict):
+        if "currencyCode" in document:
+            return [document]
+        document = list(document.values())
+    if not isinstance(document, list):
+        return []
+    return [price for item in document for price in prices(item)]
+
+
+def assert_prices_match(products: list[Any], fixture: Any, *, label: str) -> None:
+    """compare the prices of a whole listing with the prices of ``fixture``.
+
+    no single product promises every key, but a listing does between its
+    products, whether their prices are current or upcoming. only the prices the
+    client picks from count: those of the region bands and the delivery zones.
+    """
+
+    live = prices([[item.get("regionsPrices"), item.get("zones")] for item in products])
+    assert live, f"{label}: no price in {len(products)} products"
+    assert_no_drift(live, prices(fixture), label=f"{label} prices")
+
+
+def assert_prices_read(products: tuple[LidlProduct, ...], live: list[Any]) -> None:
+    """check that the client reads a price from every tile that publishes one.
+
+    a tile without a price passes: how many products a campaign has priced
+    says nothing about the api.
+    """
+
+    for product, tile in zip(products, live, strict=True):
+        if prices(tile.get("regionsPrices")):
+            assert any(
+                band.current or band.current_member or band.future or band.future_member
+                for band in product.region_prices
+            ), f"product {product.id} publishes a price the client does not read"
+
+
+def assert_same_prices(detail: LidlProduct, tile: LidlProduct) -> None:
+    """check that a detail publishes the prices its listing tile does."""
+
+    # a variant can be priced apart from the parent its detail describes
+    if detail.id == tile.id:
+        assert detail.price == tile.price
+        assert detail.region_prices == tile.region_prices
+        assert [zone.price for zone in detail.zones] == [
+            zone.price for zone in tile.zones
+        ]
+
+
+def offer_prices(products: tuple[LidlProduct, ...]) -> list[LidlPrice]:
+    """return what each campaign product costs, now or in the week it announces.
+
+    from sunday on, the current page lists the week that starts on monday, and
+    those tiles are priced only through their future prices.
+    """
+
+    found = [
+        product.price if product.price.amount is not None else product.future_prices[0]
+        for product in products
+        if product.price.amount is not None or product.future_prices
+    ]
+    assert len(found) >= len(products) * 9 // 10
+    return found
+
+
 @pytest.fixture(scope="module")
 def lidl(module_recorder: RecordingTransport) -> Iterator[Lidl]:
     with Lidl.from_postal_code(POSTAL_CODE, **live_options(module_recorder)) as client:
@@ -125,7 +188,7 @@ def grocery_page(lidl: Lidl) -> Any:
 
 @pytest.fixture(scope="module")
 def shop_page(lidl: Lidl) -> Any:
-    return lidl.search_products(SHOP_QUERY, page_size=5)
+    return lidl.search_products(SHOP_QUERY)
 
 
 def first_of(page: Any, family: ProductFamily) -> LidlProduct:
@@ -179,9 +242,11 @@ def test_search_pages_by_offset_and_the_cursor_round_trips(
 
     assert second.offset == int(grocery_page.next_cursor)
     assert second.products
-    assert {product.id for product in second.products}.isdisjoint(
+    # lidl ranks each page on its own, so two pages can share a product, but an
+    # ignored offset would bring nothing new
+    assert {product.id for product in second.products} - {
         product.id for product in grocery_page.products
-    )
+    }
 
 
 def test_search_covers_both_families_and_matches_its_fixture(
@@ -236,6 +301,7 @@ def test_a_grocery_product_reads_its_region_band(
         label="grocery product",
         ignore=optional("$"),
     )
+    assert_same_prices(product, wanted)
 
 
 def test_a_shop_product_reads_its_delivery_zone(
@@ -260,6 +326,7 @@ def test_a_shop_product_reads_its_delivery_zone(
         label="shop product",
         ignore=optional("$"),
     )
+    assert_same_prices(product, wanted)
 
 
 def test_a_missing_product_raises_not_found(lidl: Lidl) -> None:
@@ -280,7 +347,7 @@ def test_a_photo_downloads(lidl: Lidl, shop_page: Any, tmp_path: Path) -> None:
 
 
 def test_the_category_facet_walks_down_one_level_at_a_time(
-    lidl: Lidl, module_recorder: RecordingTransport
+    lidl: Lidl, module_recorder: RecordingTransport, shop_page: Any
 ) -> None:
     roots = lidl.get_categories()
     assert roots
@@ -315,6 +382,20 @@ def test_the_category_facet_walks_down_one_level_at_a_time(
         ignore=optional("$.items[].gridbox.data"),
     )
 
+    # one page of shop products may hold no discount, so the shop tiles of every
+    # search page count. a grocery tile has its ``zones`` empty, and its price
+    # shares enough keys with a shop price to hide one the shop dropped
+    assert_prices_match(
+        [
+            item["gridbox"]["data"]
+            for exchange in module_recorder.find(SEARCH_PATH)
+            for item in exchange.json()["items"]
+            if item["gridbox"]["data"].get("zones")
+        ],
+        read_fixture(STORE, "product_shop.json"),
+        label="shop search",
+    )
+
 
 # ---------------------------------------------------------------------- catalog
 
@@ -344,16 +425,9 @@ def test_this_weeks_offers_are_priced_grocery_tiles(lidl: Lidl) -> None:
 
     assert offers
     assert all(product.family is ProductFamily.GROCERY for product in offers)
-    # from sunday on, the page lists the week that starts on monday, and those
-    # tiles are priced only through their future prices
-    prices = [
-        product.price if product.price.amount is not None else product.future_prices[0]
-        for product in offers
-        if product.price.amount is not None or product.future_prices
-    ]
-    assert len(prices) >= len(offers) * 9 // 10
-    assert all(price.currency == "EUR" for price in prices)
-    assert any(price.is_discounted for price in prices)
+    found = offer_prices(offers)
+    assert all(price.currency == "EUR" for price in found)
+    assert any(price.is_discounted for price in found)
 
 
 def test_next_weeks_campaign_carries_future_prices(
@@ -370,12 +444,15 @@ def test_next_weeks_campaign_carries_future_prices(
     assert future.amount is not None
     assert future.valid_from is not None
     page = module_recorder.last(f"/c/store/{slug}/a{campaign_id}").response.text
+    live, fixture = tiles(page), tiles(read_fixture(STORE, "campaign.html"))
     assert_no_drift(
-        keyed_as_list(tiles(page)),
-        keyed_as_list(tiles(read_fixture(STORE, "campaign.html"))),
+        keyed_as_list(live),
+        keyed_as_list(fixture),
         label="campaign tiles",
         ignore=optional("$[]"),
     )
+    assert_prices_match(live, fixture, label="campaign")
+    assert_prices_read(products, live)
 
 
 # --------------------------------------------------------------------- leaflets

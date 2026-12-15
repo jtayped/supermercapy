@@ -31,6 +31,7 @@ from supermercapy.bonarea import (
     BonareaSearchResult,
     Characteristic,
     listing_categories,
+    to_api_id,
     to_url_id,
 )
 from tests.conftest import read_fixture
@@ -40,6 +41,7 @@ from tests.live.conftest import RecordingTransport, live_options
 STORE = "bonarea"
 QUERY = "leche entera"
 CATALAN_QUERY = "llet sencera"
+WEIGHED_QUERY = "pollo"
 PROVINCE = "25"
 TOWN = "Guissona"
 
@@ -54,6 +56,9 @@ def assert_row(product: BonareaProduct) -> None:
     assert isinstance(product.price.amount, Decimal)
     assert product.price.amount > 0
     assert product.ean is None
+    # the store's price-by-weight badge and its "aprox." weight go together
+    assert product.is_variable_weight == ("aprox." in (product.pack_size_text or ""))
+    assert product.price.is_approximate == product.is_variable_weight
 
 
 @pytest.fixture(scope="module")
@@ -109,18 +114,19 @@ def test_search_warms_the_language_and_slices_one_response(
     )
 
 
-def test_the_cursor_slices_the_same_result_set(
-    bonarea: Bonarea, first_page: BonareaSearchResult
+def test_the_cursor_slices_the_response_it_was_read_from(
+    bonarea: Bonarea,
+    first_page: BonareaSearchResult,
+    module_recorder: RecordingTransport,
 ) -> None:
     second = bonarea.search_products(QUERY, page_size=5, cursor=first_page.next_cursor)
 
+    articles = module_recorder.last_json("/shop/search")["articles"]
     assert second.offset == 5
-    # each page re-requests the whole result set, and the store's assortment
-    # can move by a few hits between those requests
-    assert second.total_hits == pytest.approx(first_page.total_hits, abs=5)
-    assert not {row.id for row in second.products} & {
-        row.id for row in first_page.products
-    }
+    assert [row.id for row in second.products] == [
+        to_api_id(item["identifier"]) for item in articles[5:10]
+    ]
+    assert second.total_hits == len(articles)
 
 
 def test_iter_search_streams_every_hit_in_one_request(
@@ -133,7 +139,22 @@ def test_iter_search_streams_every_hit_in_one_request(
     hits = list(bonarea.iter_search(QUERY))
 
     assert len(module_recorder.exchanges) - before == 1
-    assert len(hits) == first_page.total_hits
+    # counted against the response it streamed: order and count can both differ
+    # between two requests for the same query
+    assert len(hits) == len(module_recorder.last_json("/shop/search")["articles"])
+    assert len(hits) > len(first_page.products)
+
+
+def test_a_weighed_product_carries_the_variable_weight_badge(
+    bonarea: Bonarea,
+) -> None:
+    # poultry is sold by weight whatever the category tree looks like. a renamed
+    # badge leaves the json shape intact, so only this notices it
+    page = bonarea.search_products(WEIGHED_QUERY, page_size=20)
+
+    for row in page.products:
+        assert_row(row)
+    assert any(row.is_variable_weight for row in page.products)
 
 
 # --------------------------------------------------------------------- product

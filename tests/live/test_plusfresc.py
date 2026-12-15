@@ -371,7 +371,6 @@ def test_offers_and_the_promoted_carousel(
 
     assert offers
     assert all(row.promotions for row in offers)
-    assert sum(row.price.is_discounted for row in offers) > len(offers) // 2
     for row in offers[:10]:
         assert_row(row)
     assert_no_drift(
@@ -386,6 +385,12 @@ def test_offers_and_the_promoted_carousel(
     assert isinstance(highlighted, tuple)
     for row in highlighted:
         assert_row(row)
+    for row in (*offers, *highlighted):
+        if row.price.previous is not None:
+            assert row.price.amount is not None
+            assert row.price.amount < row.price.previous, row.id
+            # an offer that takes several units is no cut in the price of one
+            assert all(deal.requires_quantity is None for deal in row.promotions)
 
 
 def test_new_arrivals_are_flagged_new(plusfresc: Plusfresc) -> None:
