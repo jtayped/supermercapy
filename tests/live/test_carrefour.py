@@ -8,11 +8,14 @@ department menu with every department's aisles, a leaf, an aisle, an offset
 page and an unknown category, one listing page by url, the home carousels,
 both image downloads, and a catalan and an english search.
 
-one module-scoped client makes about forty requests: seven rendered pages of
-250 to 500 kb counting the warm-up, two redirects, eleven small menu calls,
-five storefront json calls, eleven index calls and two images, about three
-megabytes in all. the catalog is not covered: carrefour's sitemaps answer
-every client with cloudflare's interactive challenge since october 2026.
+the storefront can refuse a whole run while the search index and the image
+host answer. the module's client binds by sale point id, which sends no
+request, so a refusal skips only the tests that read the storefront.
+
+the module-scoped client and the one that binds a postcode make about forty
+requests together, about three megabytes, most of it rendered pages of 250 to
+500 kb. the catalog is not covered: carrefour's sitemaps answer every client
+with cloudflare's interactive challenge since october 2026.
 """
 
 from __future__ import annotations
@@ -38,6 +41,9 @@ from tests.live.conftest import RecordingTransport, live_options
 
 STORE = "carrefour"
 POSTAL_CODE = "28232"
+# a drive the postcode binds to. the index answers an id it does not know
+# with http 400
+SALE_POINT = "004737"
 QUERY = "leche"
 INDEX = "api.empathy.co"
 SITE = "www.carrefour.es"
@@ -108,9 +114,9 @@ def assert_row(product: CarrefourProduct) -> None:
 
 @pytest.fixture(scope="module")
 def carrefour(module_recorder: RecordingTransport) -> Iterator[Carrefour]:
-    with Carrefour.from_postal_code(
-        POSTAL_CODE, **live_options(module_recorder)
-    ) as client:
+    # binding by id sends no request, so a refused storefront skips only the
+    # tests that read it
+    with Carrefour(SALE_POINT, **live_options(module_recorder)) as client:
         yield client
 
 
@@ -146,11 +152,12 @@ def aisle_page(carrefour: Carrefour, aisle: CarrefourCategory) -> CarrefourCateg
 # --------------------------------------------------------------------- binding
 
 
-def test_from_postal_code_binds_a_drive(
-    carrefour: Carrefour, module_recorder: RecordingTransport
-) -> None:
-    assert isinstance(carrefour.sale_point, str) and carrefour.sale_point
-    assert carrefour.store_id == carrefour.sale_point
+def test_from_postal_code_binds_a_drive(module_recorder: RecordingTransport) -> None:
+    with Carrefour.from_postal_code(
+        POSTAL_CODE, **live_options(module_recorder)
+    ) as client:
+        assert isinstance(client.sale_point, str) and client.sale_point
+        assert client.store_id == client.sale_point
     assert_no_drift(
         module_recorder.last_json("/stores-location/", host=SITE),
         read_fixture(STORE, "stores_location.json"),
