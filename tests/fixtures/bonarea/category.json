@@ -8,6 +8,9 @@
       "agrupacions": [],
       "caracteristiques": [
         {
+          "descripcio": "PES_VARIABLE"
+        },
+        {
           "descripcio": "GARANTIA_BONAREA"
         },
         {
@@ -31,7 +34,6 @@
         "13_5361_1.png"
       ],
       "itsOnStock": true,
-      "isAnApproximatePrice": false,
       "isGridBuyAllowed": true,
       "isValid": true,
       "javascriptPosition": 0,
@@ -57,6 +59,9 @@
       ],
       "agrupacions": [],
       "caracteristiques": [
+        {
+          "descripcio": "PES_VARIABLE"
+        },
         {
           "descripcio": "GARANTIA_BONAREA"
         },
@@ -84,7 +89,6 @@
         "13_6361_1.png"
       ],
       "itsOnStock": true,
-      "isAnApproximatePrice": false,
       "isGridBuyAllowed": true,
       "isValid": true,
       "javascriptPosition": 0,
@@ -109,6 +113,9 @@
       "agrupacions": [],
       "caracteristiques": [
         {
+          "descripcio": "PES_VARIABLE"
+        },
+        {
           "descripcio": "GARANTIA_BONAREA"
         },
         {
@@ -129,7 +136,6 @@
         "13_5379_2.png"
       ],
       "itsOnStock": true,
-      "isAnApproximatePrice": false,
       "isGridBuyAllowed": true,
       "isValid": true,
       "javascriptPosition": 0,
@@ -154,6 +160,9 @@
       "agrupacions": [],
       "caracteristiques": [
         {
+          "descripcio": "PES_VARIABLE"
+        },
+        {
           "descripcio": "GARANTIA_BONAREA"
         },
         {
@@ -177,7 +186,6 @@
         "13_5324_1.png"
       ],
       "itsOnStock": false,
-      "isAnApproximatePrice": false,
       "isGridBuyAllowed": true,
       "isValid": true,
       "javascriptPosition": 0,

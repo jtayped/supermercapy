@@ -884,7 +884,7 @@
   "supermercapy.bonarea.models.BonareaVariantGroup.second_label": "field: str | None = None",
   "supermercapy.bonarea.models.BonareaVariantGroup.template": "field: str | None = None",
   "supermercapy.bonarea.models.BonareaVariantGroup.variants": "field: tuple[BonareaVariant, ...] = ()",
-  "supermercapy.bonarea.models.Characteristic": "enum StrEnum: OWN_BRAND='BONAREA', GUARANTEE='GARANTIA_BONAREA', ANIMAL_WELFARE='BENESTAR_ANIMAL_AENOR', TRACEABILITY='TRACABILITAT', CHILLED='REFRIGERAT', FROZEN='CONGELAT', GLUTEN_FREE='SENSE_GLUTEN', HALAL='HALAL', LOCALLY_SOLD='VENDA_PROXIMITAT', PRICE_DROP='BAIXADA_PREU', NEW='NOU_PRODUCTE'",
+  "supermercapy.bonarea.models.Characteristic": "enum StrEnum: OWN_BRAND='BONAREA', GUARANTEE='GARANTIA_BONAREA', ANIMAL_WELFARE='BENESTAR_ANIMAL_AENOR', TRACEABILITY='TRACABILITAT', CHILLED='REFRIGERAT', FROZEN='CONGELAT', GLUTEN_FREE='SENSE_GLUTEN', HALAL='HALAL', LOCALLY_SOLD='VENDA_PROXIMITAT', PRICE_DROP='BAIXADA_PREU', NEW='NOU_PRODUCTE', VARIABLE_WEIGHT='PES_VARIABLE'",
   "supermercapy.bonarea.models.listing_categories": "function(categories: 'tuple[BonareaCategory, ...]') -> 'tuple[BonareaCategory, ...]'",
   "supermercapy.bonarea.models.to_api_id": "function(value: 'str | int') -> 'str'",
   "supermercapy.bonarea.models.to_url_id": "function(value: 'str | int') -> 'str'",

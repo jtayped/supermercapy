@@ -1,0 +1,163 @@
+[
+ {
+  "promoX_required": 1,
+  "promoX_overlap": 2,
+  "combinable_with": [
+   "034761"
+  ],
+  "promo_id": "CategoXXX_00332",
+  "qty_required": 6000,
+  "end_date": "05/01/2027",
+  "new_value_cents": 1046,
+  "band_uri": "OfferType_5637146356.png",
+  "chip_color": "250;193;21;255",
+  "filter_id": "CategoXXX_00332",
+  "category_id": "Field not used",
+  "item_id": "023829",
+  "brand_name": "PARXET",
+  "image_url": "023829_Cava_brut_Cuvee_21_ecologic_PARXET_ampolla_75_cl_gran.jpg",
+  "value_cents": 1395,
+  "unit_measure": "L",
+  "value_x_unit": 1394,
+  "available": true,
+  "has_format": false,
+  "formats": [],
+  "characteristics": [
+   {
+    "embedded_icon_url": "ECO_SI",
+    "level": 0,
+    "row": 0,
+    "visible": false,
+    "banner_id": null,
+    "leaf_count": 301,
+    "childs": [],
+    "id": "ECO_SI",
+    "icon": null,
+    "order": 0,
+    "texts": [
+     {
+      "lang": "ca",
+      "order": 1,
+      "text": "ECOLÒGIC",
+      "type": 5
+     },
+     {
+      "lang": "es",
+      "order": 1,
+      "text": "ECOLÓGICO",
+      "type": 5
+     }
+    ]
+   },
+   {
+    "embedded_icon_url": "CAT",
+    "level": 0,
+    "row": 0,
+    "visible": false,
+    "banner_id": null,
+    "leaf_count": 1321,
+    "childs": [],
+    "id": "CAT_SI",
+    "icon": null,
+    "order": 0,
+    "texts": [
+     {
+      "lang": "ca",
+      "order": 1,
+      "text": "PRODUCTE CATALÀ",
+      "type": 5
+     },
+     {
+      "lang": "es",
+      "order": 1,
+      "text": "PRODUCTO CATALÁN",
+      "type": 5
+     }
+    ]
+   }
+  ],
+  "id": "CategoXXX_00332023829",
+  "icon": "023829_Cava_brut_Cuvee_21_ecologic_PARXET_ampolla_75_cl.jpg",
+  "order": 3699,
+  "texts": [
+   {
+    "lang": "ca",
+    "order": 1,
+    "text": "Cava brut Cuvee 21 ecològic PARXET, 75 cl",
+    "type": 4
+   },
+   {
+    "lang": "ca",
+    "order": 1,
+    "text": "Segona al 50 %",
+    "type": 6
+   },
+   {
+    "lang": "es",
+    "order": 1,
+    "text": "Cava brut Cuvee 21 ecológico PARXET, 75 cl",
+    "type": 4
+   },
+   {
+    "lang": "es",
+    "order": 1,
+    "text": "Segunda al 50%",
+    "type": 6
+   }
+  ]
+ },
+ {
+  "promoX_required": 1,
+  "promoX_overlap": 2,
+  "combinable_with": [
+   "023829"
+  ],
+  "promo_id": "CategoXXX_00332",
+  "qty_required": 1000,
+  "end_date": "05/01/2027",
+  "new_value_cents": 9900,
+  "band_uri": "OfferType_5637145855.png",
+  "chip_color": "250;193;21;255",
+  "filter_id": "CategoXXX_00332",
+  "category_id": "Field not used",
+  "item_id": "034761",
+  "brand_name": "JOVE VIÑES",
+  "image_url": "034761_Jamon_JOVE_VIÑES_50_Duroc_Rerserva_1u_8_kg_gran.jpg",
+  "value_cents": 12900,
+  "unit_measure": "Kg",
+  "value_x_unit": 1237,
+  "available": true,
+  "has_format": false,
+  "formats": [],
+  "characteristics": [],
+  "id": "CategoXXX_00332034761",
+  "icon": "034761_Jamon_JOVE_VIÑES_50_Duroc_Rerserva_1u_8_kg.jpg",
+  "order": 6127,
+  "texts": [
+   {
+    "lang": "es",
+    "order": 1,
+    "text": "Jamón JOVE VIÑES 50% Duroc Rerserva, 1u  8 kg",
+    "type": 4
+   },
+   {
+    "lang": "es",
+    "order": 1,
+    "text": "Promoción",
+    "type": 6
+   },
+   {
+    "lang": "ca",
+    "order": 1,
+    "text": "Pernil JOVE VIÑES 50% Duroc Reserva, 1u  8 kg",
+    "type": 4
+   },
+   {
+    "lang": "ca",
+    "order": 1,
+    "text": "Promoció",
+    "type": 6
+   }
+  ]
+ }
+]

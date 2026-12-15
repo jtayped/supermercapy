@@ -53,6 +53,12 @@ def detail() -> dict[str, Any]:
     return data
 
 
+@pytest.fixture
+def highlights() -> list[Any]:
+    rows: list[Any] = read_fixture(STORE, "highlights.json")
+    return rows
+
+
 # --------------------------------------------------------------- text helpers
 
 
@@ -122,20 +128,74 @@ def test_the_two_fixed_renditions_become_the_thumbnail_and_the_photo(
 
 
 def test_prices_come_from_integer_cents_without_touching_a_float(
-    listing: list[Any],
+    listing: list[Any], offers: list[Any]
 ) -> None:
     plain = parse_product(listing[0]).price
-    reduced = parse_product(listing[1]).price
+    reduced = parse_product(offers[0]).price
 
     assert plain.amount == Decimal("8.49")
     assert plain.previous is None
     assert plain.is_discounted is False
     assert plain.discount_percentage is None
-    assert reduced.amount == Decimal("4.49")
-    assert reduced.previous == Decimal("5.99")
+    assert reduced.amount == Decimal("1.00")
+    assert reduced.previous == Decimal("1.19")
+    assert reduced.unit_price == Decimal("1.00")
     assert reduced.is_discounted is True
-    assert reduced.discount_percentage == Decimal("25.04")
+    assert reduced.discount_percentage == Decimal("15.97")
     assert reduced.valid_until == datetime(2026, 9, 14, tzinfo=UTC)
+
+
+def test_a_multibuy_leaves_the_price_of_one_unit_alone(offers: list[Any]) -> None:
+    # 4.20 for one 390 g tin, 2.73 each for two
+    product = parse_product(offers[1])
+    price = product.price
+
+    assert price.amount == Decimal("4.20")
+    assert price.previous is None
+    assert price.is_discounted is False
+    assert price.discount_percentage is None
+    assert price.valid_until is None
+    assert price.unit_price == Decimal("10.77")
+    assert price.reference == UnitPrice(amount=Decimal("10.77"), unit=Unit.KILOGRAM)
+    assert product.promotions[0].price == Decimal("2.73")
+    assert product.promotions[0].requires_quantity == 2
+    assert product.promotions[0].ends_at is not None
+
+
+def test_a_multibuy_without_an_average_keeps_the_published_unit_price(
+    offers: list[Any],
+) -> None:
+    row = {**offers[1], "new_value_cents": None, "value_x_unit": 1076}
+    price = parse_product(row).price
+
+    assert price.amount == Decimal("4.20")
+    assert price.unit_price == Decimal("10.76")
+
+
+def test_a_multibuy_id_decides_whatever_the_label_says(offers: list[Any]) -> None:
+    label = {"lang": "ca", "order": 1, "text": "Promoció", "type": 6}
+    texts = [text for text in offers[1]["texts"] if text["type"] != 6]
+    price = parse_product({**offers[1], "texts": [*texts, label]}).price
+
+    assert price.amount == Decimal("4.20")
+    assert price.is_discounted is False
+
+
+def test_a_bundle_item_keeps_its_own_price_cut_but_not_its_multibuy_average(
+    highlights: list[Any],
+) -> None:
+    cava, ham = (parse_product(row) for row in highlights)
+
+    assert ham.promotions[0].id == cava.promotions[0].id == "CategoXXX_00332"
+    assert ham.price.amount == Decimal("99.00")
+    assert ham.price.previous == Decimal("129.00")
+    assert ham.price.is_discounted is True
+    assert ham.price.unit_price == Decimal("12.37")
+    assert cava.promotions[0].description == "Segona al 50 %"
+    assert cava.promotions[0].price == Decimal("10.46")
+    assert cava.price.amount == Decimal("13.95")
+    assert cava.price.previous is None
+    assert cava.price.unit_price == Decimal("18.59")
 
 
 def test_a_reduced_price_equal_to_the_listed_one_is_not_a_discount(
@@ -178,8 +238,7 @@ def test_a_multibuy_keeps_its_campaign_id_and_combinable_items(
 
 
 def test_a_bundle_quantity_is_not_read(offers: list[Any]) -> None:
-    # a "CategoXXX_" bundle sends 1000, 2000 or 0 for the same item, which
-    # matches nothing the storefront shows
+    # a "CategoXXX_" bundle sends units in one listing and thousandths in another
     row = dict(offers[2])
     row["promo_id"] = "CategoXXX_00312"
     row["qty_required"] = 2000
