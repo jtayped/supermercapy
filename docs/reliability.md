@@ -118,7 +118,7 @@ every failure inherits from `SupermercapyError`.
 | `TransportError` | a request failed or returned an unhandled status | `status_code` |
 | `RateLimitError` | the retry budget ended on http `429` | `status_code`, `retry_after` |
 | `NotFoundError` | the resource does not exist | `status_code` |
-| `NotAvailableError` | the resource exists but is not offered to this binding | `status_code` |
+| `NotAvailableError` | the resource exists but is not offered to this binding or to the sale point that answers | `status_code` |
 | `OutOfCoverageError` | the postcode is not served by the store | `status_code` |
 | `BlockedError` | bot protection refused the request | `status_code`, `retry_after`, `permanent` |
 | `ChallengedError` | the answer was a browser challenge, not data | `status_code`, `retry_after`, `suggested_backoff` |

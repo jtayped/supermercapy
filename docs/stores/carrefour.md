@@ -69,7 +69,11 @@ while the storefront refuses you, everything read from it raises `BlockedError` 
 
 **http 403 is two different things.** a body saying the request was blocked is a firewall rule and raises `BlockedError` after exactly one request. a body saying to wait a moment is the interactive challenge. for that one the client warms a new session, retries once, and raises `ChallengedError` if it is challenged again.
 
-**the proxy ignores the sale point.** `get_stock` reads carrefour's own proxied search, which is the only publisher of stock. that search takes `store` from the session and ignores the one in the request, so the figure belongs to the session's default sale point. treat it as indicative unless the two agree. the endpoint also answers a request with no `session` parameter with a firewall block, not an api error, so the client always sends one. nothing reads its value.
+**rendered pages and `get_stock` ignore the sale point.** a search answers for the sale point the client is bound to, and so does the category menu. product pages, rendered category listings, the home page and `get_stock` answer for the session's default sale point instead, which was `005290` in december 2026. so `get_product` can price a product differently from the search that found it, and a search can list products that have no page. that month `leche` matched 1,032 products at `004737` and 762 at `005290`. treat storefront prices and stock as indicative unless the two sale points agree.
+
+**a product the session's sale point does not offer has no page.** carrefour redirects its page to its category, both when that sale point does not carry the product and when it has sold out. `get_product` then raises `NotAvailableError`. `get_product_by_ean` returns the search row instead, which is priced at the bound sale point and leaves what only the page publishes unknown, unless the row has no barcode to confirm the match, which raises. `get_stock` returns 0 for a sold-out product. for one the sale point does not carry it raises `NotFoundError`, because an empty proxied search does not say whether the product exists.
+
+**the proxied search needs a session parameter.** `get_stock` reads carrefour's own proxied search, which answers a request with no `session` parameter with a firewall block, not an api error, so the client always sends one. nothing reads its value.
 
 **one query reaches at most 2,998 documents.** the index caps `rows` at 500 and `start` at 2,498. a page that sat against the ceiling with matches left over comes back with `truncated` set and no cursor. narrow the query, or walk the category tree.
 
@@ -99,6 +103,6 @@ while the storefront refuses you, everything read from it raises `BlockedError` 
 
 ## non-goals
 
-- **changing the session's sale point.** carrefour exposes no resolver for it, and the storefront sets it with a state-changing request. supermercapy sends the sale point per request to the index instead, which prices correctly but leaves `get_stock` reading the session default.
-- **the proxied search as a general search path.** it adds merchandising facets and sponsored rows, ignores `store`, and misbehaves silently above 95 rows. only `get_stock` uses it, and only because nothing else publishes stock.
+- **changing the session's sale point.** carrefour exposes no resolver for it, and the storefront sets it with a state-changing request. supermercapy sends the sale point per request to the index instead, which prices searches correctly but leaves rendered pages and `get_stock` on the session's default sale point.
+- **the proxied search as a general search path.** it adds merchandising facets and sponsored rows, ignores `store`, and misbehaves silently above 95 rows. only `get_stock` uses it, because it answers the stock of one product without rendering a page.
 - **the cellar and non-food catalogs.** `catalog="cellar"` and `catalog="nonfood"` reach the index, but the parsers and the category tree are the food ones.

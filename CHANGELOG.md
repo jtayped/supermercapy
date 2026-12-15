@@ -6,6 +6,8 @@ this project follows [semantic versioning](https://semver.org/).
 
 ### fixed
 
+- carrefour: `get_product` raises `NotAvailableError` for a product that the storefront session's default sale point does not carry or has sold out. carrefour redirects such a page to the product's category. the client followed the redirect and raised `InvalidResponseError` for the listing it found there. `get_product_by_ean` returns the search row for such a product, priced at the bound sale point, with the fields only the page publishes left unknown.
+- carrefour: the `NotFoundError` from `get_stock` says that the session's sale point does not list the product, not that carrefour has no such product.
 - plusfresc: a multi-buy such as "la 2ª unitat al 70%" no longer lowers `price`. `price.amount` was the average over the units the deal needs, reported as a discount on the listed price, so an item that costs 3.79 read 2.46. it is now the listed price, with `previous` and `discount_percentage` set to `None` and `is_discounted` to `False`, and `unit_price` and `reference` are restated to match. the average stays in the promotion's `price`, next to `requires_quantity`. ordinary markdowns read as before.
 - plusfresc: `price.valid_until` is `None` on any row whose price an offer does not lower. the end of the offer stays in the promotion's `ends_at`.
 - eroski, caprabo: `search_products` without a `page_size` returns the whole storefront page, which holds 21 rows at times. it was cut at 20, so the cursor pointed back into the same page and `iter_search` asked for that page twice to read its last row.
