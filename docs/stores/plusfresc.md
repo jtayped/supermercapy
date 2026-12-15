@@ -33,7 +33,7 @@ with Plusfresc(center=12, language="es") as plusfresc:
 | `NEW_ARRIVALS` | yes | `get_new_arrivals` returns the category the storefront collects under "novetats" |
 | `OFFERS` | yes | `get_offers` returns the web-offers category, or the promoted carousel |
 | `NUTRITION` | yes | the extended product sheet carries ingredients, allergens and a coded nutrition table |
-| `PROMOTIONS` | yes | markdowns and multibuys, with their windows and combinable items |
+| `PROMOTIONS` | yes | markdowns and multi-buys, with their windows and combinable items |
 | `EAN_LOOKUP` | no | no endpoint takes a barcode, because no response carries one |
 | `EAN` | no | the storefront publishes no barcode for any article |
 | `HOME` | no | the home page is a cms layout with no product payload of its own |
@@ -73,7 +73,11 @@ with Plusfresc(center=12, language="es") as plusfresc:
 
 **promo categories have no name.** the pseudo-categories the storefront uses for campaigns leave the display name empty and open their description with the headline instead, so the parser falls back to that headline, and then to the id.
 
-**a multi-buy's quantity is read, a bundle's is not.** on a `CategoMxN_` campaign `requires_quantity` is the number of units the deal needs: 2 for "la 2ª ut. al 50%" or "2 per 1", 3 for "3 per 2". in october 2026 that held for all 281 such rows seen. the `CategoXXX_` bundles, which the storefront labels only "promoció", send 0, 1000 or 2000 in the same field, sometimes different values for the same item in the same bundle, so the client leaves `requires_quantity` as `None` for them.
+**a multi-buy does not change `price`.** on a multi-buy the storefront sends what one unit comes out at when you buy enough of them, and shows the listed price beside it as "1ª". `price.amount` is the listed price, what one unit costs, with no `previous`, no discount and no `valid_until`, and the average is in the promotion's `price`, next to `requires_quantity` and `ends_at`. a markdown, which has no campaign, does replace `price.amount`.
+
+**a bundle item keeps its own offer.** an item in a `CategoXXX_` bundle can also have a markdown or a multi-buy of its own, and the bundle's id takes the place of that offer's. the label tells them apart: a multi-buy keeps its wording, such as "segona al 50 %", and anything else reads "promoció". a reduced price under "promoció" is what one unit costs, so it is `price.amount`, with the listed one in `previous`.
+
+**a multi-buy's quantity is read, a bundle's is not.** on a `CategoMxN_` campaign `requires_quantity` is the number of units the deal needs: 2 for "la 2ª ut. al 50%" or "2 per 1", 3 for "3 per 2". on the `CategoXXX_` bundles, such as a ham with a bottle of wine, the same field changes meaning between listings: an item's own page and the ordinary categories send the units of the item's own multi-buy, or 0, and the carousel sends thousandths of the units the bundle holds, so the client leaves `requires_quantity` as `None` for them.
 
 **prices are integer cents.** they become exact `Decimal` euros without touching a float. a reduced price equal to the listed one is not a discount, and the client does not report it as one. dates are day-month-year, never iso.
 
@@ -81,7 +85,9 @@ with Plusfresc(center=12, language="es") as plusfresc:
 
 **a locker resolves to its center.** locker ids embed the center that prepares their orders, so you can pass every `id` that `list_stores` returns straight back to the constructor.
 
-**unit codes are the ones `get_units()` lists.** `unit_measure` is `Kg`, `L`, `Un`, `M`, `Dot` (a dozen) or `Do` (a dose of detergent). `price.reference` keeps each per one unit and divides the dozen by twelve. `value_x_unit` already follows a reduced price, including the per-item price of a two-for offer.
+**unit codes are the ones `get_units()` lists.** `unit_measure` is `Kg`, `L`, `Un`, `M`, `Dot` (a dozen) or `Do` (a dose of detergent). `price.reference` keeps each per one unit and divides the dozen by twelve.
+
+**a multi-buy's unit price is restated.** `value_x_unit` follows a reduced price, and on a multi-buy it follows the average too. the listed unit price is published nowhere, so on a multi-buy the client multiplies `value_x_unit` by the listed price over the average and rounds to the cent. `price.unit_price` and `price.reference` then belong to `price.amount`. the storefront cuts its own figure to whole cents, so the restated one can be a cent or two off.
 
 ## non-goals
 
