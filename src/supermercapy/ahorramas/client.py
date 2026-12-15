@@ -205,7 +205,12 @@ class Ahorramas(BaseClient):
         return self._walk(ROOT_CATEGORY)
 
     def get_offers(self) -> tuple[AhorramasProduct, ...]:
-        """return every product in the menu's offers branch, walked to the end."""
+        """return every product in the storefront's offers branch, walked to the end.
+
+        the store can empty the branch and take it off the menu, and the
+        result is then an empty tuple. products elsewhere can still be
+        promoted, and carry their ``promotions`` in every listing.
+        """
 
         found: dict[str, AhorramasProduct] = {}
         for product in self._walk(OFFERS_CATEGORY):
@@ -227,7 +232,8 @@ class Ahorramas(BaseClient):
         needs no menu. the storefront answers an unknown id with the whole
         catalogue rather than an error, so the category the grid reports
         serving is checked and a mismatch raises
-        :class:`~supermercapy.NotFoundError`.
+        :class:`~supermercapy.NotFoundError`. a category it knows but lists
+        nothing under is an empty page.
         """
 
         wanted = validate_identifier(category_id, "category_id")

@@ -28,11 +28,11 @@ with Ahorramas() as ahorramas:
 | capability | supported | how |
 |---|---|---|
 | `CATALOG` | yes | `iter_catalog` walks the catalog's root category a hundred products at a time |
-| `OFFERS` | yes | `get_offers` walks the menu's "ofertas" branch to its end |
-| `PROMOTIONS` | yes | price drops and multi-buys become `Promotion` records with their price and dates |
+| `OFFERS` | yes | `get_offers` walks the storefront's "ofertas" branch to its end, and returns an empty tuple while the store has it empty, see below |
+| `PROMOTIONS` | yes | price drops and multi-buys become `Promotion` records with their dates, and with their price when the callout states one |
 | `NUTRITION` | no | the record has ingredient, nutrition and allergen fields, and all fifteen products sampled in october 2026 left them empty |
 | `POSTAL_CODE` / `STORES` | no | a postcode picks a delivery shop and changes no price or product, see above |
-| `NEW_ARRIVALS` | no | the record's novelty field was empty on every product sampled, and no category collects novelties |
+| `NEW_ARRIVALS` | no | the record's novelty field was empty on every product sampled, and no category on the menu collects novelties |
 | `HOME` | no | the home page carries no product tiles; its carousel is filled by a separate script request |
 | `EAN` / `EAN_LOOKUP` | no | no barcode appears in any response |
 | `FUTURE_PRICES` | no | a promotion's dates bound the price that applies now |
@@ -66,6 +66,10 @@ the sizes are the html and json after decompression. the shop compresses its ans
 
 **an unknown category is not an error.** a `cgid` the storefront does not know answers the whole catalog, unfiltered, with http 200. every grid carries its sort links, which repeat the request's filters, so the client checks that they name the category it asked for and raises `NotFoundError` when they do not. a blank query also answers the whole catalog, so the client refuses one before sending it.
 
+**the offers branch can be empty and off the menu.** on 29 november 2026 the menu had no "ofertas" branch and its listing was empty, and by 6 december both were back. the storefront still answered for `ofertas` as a category it knows, so `get_offers` returns an empty tuple then, not `NotFoundError`. an empty tuple does not mean that nothing is promoted: products carry their `promotions` in every listing, whatever the branch holds.
+
+**the menu does not hold every category.** in december 2026 the storefront listed products under `black_friday`, `semana_santa`, `vuelta_al_cole` and `novedades`, none of them on the menu. `get_category_products` reads such a category, and `get_category` raises `NotFoundError` for it, because the name and the children come from the menu.
+
 **category ids are the menu's link ids.** they are what `cgid` takes, and they do not always match the path: `cordero_y_cabrito` lives at `/frescos/carniceria/cordero-y-lechal/`. `get_categories` builds the tree from the link paths and takes each id from its link. the client skips the "ver todo" links, because some point into another branch.
 
 **the analytics price is the old one.** each tile carries an analytics attribute whose price is the list price during a price drop. `price.amount` reads the price the tile shows, and a struck-through price fills `previous`.
@@ -74,7 +78,7 @@ the sizes are the html and json after decompression. the shop compresses its ans
 
 **units.** tiles print the unit price as `0,83€/LITRO`, and the units seen were `LITRO`, `KILO`, `Kg`, `UNIDAD`, `DOCENA`, `LAVADO`, and `KG.PESO ESC` on canned and jarred food, per kilogram of drained weight, so `price.reference` restates them per litre, kilogram, piece or dose. a record carries the same figure and unit as two separate fields, which fill `unit_price` and `unit_price_unit` and leave `unit_price_text` empty.
 
-**promotions carry their dates.** a callout reads `Bajada de precio a 0.48€ (01/10/26 - 28/10/26)` or `Comprando 2, la unidad te sale a 0.50€ (24/09/26 - 28/10/26)`. each becomes a `Promotion` with its price, its start and end dates at midnight utc, and, for a multi-buy, `requires_quantity`. a record adds the promotion's id and its name in `kind`, such as `Pack 2 unidades`.
+**promotions carry their dates.** a callout reads `Bajada de precio a 0.48€ (01/10/26 - 28/10/26)` or `Comprando 2, la unidad te sale a 0.50€ (24/09/26 - 28/10/26)`. each becomes a `Promotion` with its price, its start and end dates at midnight utc, and, for a multi-buy, `requires_quantity`. a callout such as `Compra 2 unidades y paga 1!` states no price, and its `Promotion` has `price=None`. a record adds the promotion's id and its name in `kind`, such as `Pack 2 unidades`.
 
 **an unknown product is a server error.** `Product-Variation` answers an id it does not know with http 500 and an error document, the same answer a fault would get. the client reads that document as `NotFoundError` and does not retry it. a 500 without it is retried as usual.
 
