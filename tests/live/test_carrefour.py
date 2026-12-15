@@ -120,8 +120,24 @@ def first_page(carrefour: Carrefour) -> CarrefourSearchResult:
 
 
 @pytest.fixture(scope="module")
-def product(carrefour: Carrefour, first_page: CarrefourSearchResult) -> Any:
-    return carrefour.get_product(first_page.products[0].id)
+def offered(carrefour: Carrefour, first_page: CarrefourSearchResult) -> Any:
+    """a search hit that the storefront session's own sale point has in stock.
+
+    the search answers for the bound sale point, product pages and stock for
+    the session's, and only a product in stock there has a page. a rendered
+    listing answers for the session too, so its cards tell which hits qualify.
+    """
+
+    listing = carrefour.get_category(first_page.products[0].category_ids[0])
+    in_stock = {card.id for card in listing.products if card.stock}
+    hits = [row for row in first_page.products if row.id in in_stock]
+    assert hits, f"no hit for {QUERY!r} is in stock on the first page of {listing.id}"
+    return hits[0]
+
+
+@pytest.fixture(scope="module")
+def product(carrefour: Carrefour, offered: CarrefourProduct) -> Any:
+    return carrefour.get_product(offered.id)
 
 
 @pytest.fixture(scope="module")
@@ -247,12 +263,12 @@ def test_suggest_returns_completions(
 
 def test_get_product_follows_the_canonical_redirect(
     product: CarrefourProduct,
-    first_page: CarrefourSearchResult,
+    offered: CarrefourProduct,
     module_recorder: RecordingTransport,
 ) -> None:
-    assert product.id == first_page.products[0].id
+    assert product.id == offered.id
     assert_row(product)
-    assert product.ean == first_page.products[0].ean
+    assert product.ean == offered.ean
     assert product.slug
     assert product.photos
     assert product.category_path
@@ -295,12 +311,12 @@ def test_get_product_by_ean_finds_the_same_product(
 
 def test_get_stock_reads_the_proxied_search(
     carrefour: Carrefour,
-    first_page: CarrefourSearchResult,
+    offered: CarrefourProduct,
     module_recorder: RecordingTransport,
 ) -> None:
-    stock = carrefour.get_stock(first_page.products[0].id)
+    stock = carrefour.get_stock(offered.id)
 
-    assert stock is None or (isinstance(stock, int) and stock >= 0)
+    assert isinstance(stock, int) and stock >= 0
     exchange = module_recorder.last("/search-api/query/v1/search", host=SITE)
     assert exchange.request.url.params["session"]
     assert_no_drift(

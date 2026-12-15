@@ -27,6 +27,7 @@ from .._core.exceptions import (
     ChallengedError,
     ConfigurationError,
     InvalidResponseError,
+    NotAvailableError,
     NotFoundError,
     OutOfCoverageError,
 )
@@ -308,6 +309,12 @@ class Carrefour(BaseClient):
         a placeholder one and follows the redirect carrefour answers with,
         which is also how an unknown id is detected — it redirects to the home
         page instead of to a product.
+
+        the page ignores :attr:`sale_point` and answers for the session's
+        default one: the price and the stock are that sale point's, and a
+        product it does not carry or has sold out raises
+        :class:`~supermercapy.NotAvailableError`, even when a search on this
+        client lists it.
         """
 
         identifier = validate_identifier(product_id, "product_id")
@@ -321,13 +328,25 @@ class Carrefour(BaseClient):
         document is then fetched again as a page, because nutrition lives
         nowhere else, and the barcode is checked against it so a fuzzy text
         match cannot answer with the wrong product.
+
+        when the page raises :class:`~supermercapy.NotAvailableError` because
+        the session's default sale point does not offer the product, the index
+        row is returned instead: it is priced at :attr:`sale_point` and carries
+        the matching barcode. it lacks what only the page publishes, which
+        stays unknown, and a row without a barcode cannot confirm the match, so
+        the error is raised.
         """
 
         code = validate_identifier(ean, "ean")
         summary = self._lookup(code)
         if summary.ean is not None and summary.ean != code:
             raise NotFoundError(f"carrefour has no product with ean {code}")
-        product = self.get_product(summary.id)
+        try:
+            product = self.get_product(summary.id)
+        except NotAvailableError:
+            if summary.ean is None:
+                raise
+            return summary
         if product.ean is not None and product.ean != code:
             raise NotFoundError(f"carrefour has no product with ean {code}")
         return product
@@ -424,10 +443,12 @@ class Carrefour(BaseClient):
     def get_stock(self, product_id: str | int) -> int | None:
         """return how many units of a product the session's sale point holds.
 
-        stock is published by carrefour's own proxied search and by nothing
-        else. that proxy ignores ``store``, so this figure belongs to the
-        session's default sale point rather than to :attr:`sale_point`; the
-        two agree only when the session already sits on that sale point.
+        the figure comes from carrefour's own proxied search. that proxy
+        ignores ``store``, so it belongs to the session's default sale point
+        rather than to :attr:`sale_point`; the two agree only when the session
+        already sits on that sale point. a product that sale point does not
+        list raises :class:`~supermercapy.NotFoundError`, because an empty
+        answer does not say whether the product exists.
 
         the proxy also refuses a request without a ``session`` parameter with
         a firewall block rather than an api error, so one is always sent; its
@@ -451,7 +472,7 @@ class Carrefour(BaseClient):
             document = as_object(item)
             if str(document.get("product_id") or "") == identifier:
                 return as_integer(document.get("stock"))
-        raise NotFoundError(f"carrefour has no product {identifier}")
+        raise NotFoundError(f"the session's sale point lists no product {identifier}")
 
     def suggest(self, query: str, *, limit: int = 5) -> tuple[str, ...]:
         """return the query completions the search box would offer."""
@@ -608,8 +629,14 @@ class Carrefour(BaseClient):
             if response.status_code not in _REDIRECTS:
                 return response
             location = response.headers.get("Location", "")
-            if not httpx.URL(location).path.startswith(_CATALOG_PREFIX):
+            path = httpx.URL(location).path
+            if not path.startswith(_CATALOG_PREFIX):
                 raise NotFoundError(f"GET {url} redirected away from the catalog")
+            if url.endswith("/p") and path.endswith("/c"):
+                raise NotAvailableError(
+                    f"GET {url} redirected to a category: "
+                    "the session's sale point does not offer the product"
+                )
             target = (
                 location if location.startswith("http") else f"{SITE_URL}{location}"
             )

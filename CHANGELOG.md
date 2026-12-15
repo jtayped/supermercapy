@@ -6,6 +6,8 @@ this project follows [semantic versioning](https://semver.org/).
 
 ### fixed
 
+- carrefour: `get_product` raises `NotAvailableError` for a product that the storefront session's default sale point does not carry or has sold out. carrefour redirects such a page to the product's category. the client followed the redirect and raised `InvalidResponseError` for the listing it found there. `get_product_by_ean` returns the search row for such a product, priced at the bound sale point, with the fields only the page publishes left unknown.
+- carrefour: the `NotFoundError` from `get_stock` says that the session's sale point does not list the product, not that carrefour has no such product.
 - lidl: `get_offers` and `get_campaign_products` return the campaign's products again. lidl moved its campaign pages from `/c/<slug>/a<id>` to `/c/store/<slug>/a<id>` and answers the old address with a redirect, which the client does not follow, so every campaign came back empty. a campaign page that redirects now raises `TransportError` instead of reading as a campaign without products.
 - lidl: an upcoming lidl plus price is now listed in `LidlProduct.future_prices`. lidl wraps it with its badge texts like the current lidl plus price, and the wrapper was read as an empty price, so a tile priced only for lidl plus members next week had no price at all.
 
