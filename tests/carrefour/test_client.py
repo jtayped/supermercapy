@@ -165,7 +165,7 @@ def test_the_three_search_languages_are_separate_indexes() -> None:
 
 
 def test_the_default_user_agent_is_a_browser_string() -> None:
-    # the cloudflare gate is a user-agent check: a library string is a 403
+    # cloudflare answers a library string with a 403
     assert Carrefour.default_user_agent.startswith("Mozilla/5.0")
     assert "Chrome/" in Carrefour.default_user_agent
     assert "supermercapy" not in Carrefour.default_user_agent
@@ -232,7 +232,7 @@ def test_a_waf_block_is_never_retried() -> None:
     ):
         client.get_home()
     assert raised.value.status_code == 403
-    # one request, no warm-up retry: the rule will not clear
+    # one request, no warm-up retry: a new session does not lift the rule
     assert len(requests) == 1
 
 

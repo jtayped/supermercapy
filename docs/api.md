@@ -220,7 +220,7 @@ a wash counts as one dose, because detergent labels use the two words for the sa
 
 the conversion is `Decimal` arithmetic. the package rounds the result half up to four decimal places, then drops trailing zeros down to two places. `6.2` per 100 g becomes `62.00` per kilogram, and `2.625` per dozen becomes `0.2188` per piece.
 
-the reference follows `amount`. when a promotion replaces the price and the store sends a promotional unit price, the reference comes from the promotional one.
+the reference follows `amount`. when a promotion replaces the price and the store sends a promotional unit price, the reference comes from the promotional one. a multi-buy leaves `amount` alone.
 
 `reference` is `None` when the store published no unit price, or published one in a unit the package doesn't recognise. `None` means unknown, never zero. drop those rows before sorting, and only compare amounts whose `unit` matches.
 

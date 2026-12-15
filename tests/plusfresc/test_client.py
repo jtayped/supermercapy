@@ -770,12 +770,15 @@ def test_offers_come_from_the_web_offers_category() -> None:
 def test_highlighted_offers_come_from_the_promo_carousel_category() -> None:
     requests: list[httpx.Request] = []
     routes = {
-        "/api/products/category/PromoHighlight/12": read_fixture(STORE, "offers.json")
+        "/api/products/category/PromoHighlight/12": read_fixture(
+            STORE, "highlights.json"
+        )
     }
 
     with fixture_client(requests, routes) as client:
-        client.get_offers(highlighted=True)
+        offers = client.get_offers(highlighted=True)
 
+    assert [product.id for product in offers] == ["023829", "034761"]
     assert str(requests[0].url) == f"{BASE}/products/category/PromoHighlight/12"
 
 
@@ -1047,20 +1050,20 @@ def test_a_401_off_the_api_host_is_not_taken_for_an_expired_token(
 
 def test_prices_are_exact_decimals_carved_from_integer_cents() -> None:
     requests: list[httpx.Request] = []
-    routes = {"/api/products/category/010101/12": read_fixture(STORE, "listing.json")}
+    routes = {"/api/products/category/Oferta2/12": read_fixture(STORE, "offers.json")}
 
     with fixture_client(requests, routes) as client:
-        products = client.get_category_products("010101").products
+        products = client.get_offers()
 
     discounted = next(product for product in products if product.price.is_discounted)
-    assert discounted.price.amount == Decimal("4.49")
-    assert discounted.price.previous == Decimal("5.99")
-    assert discounted.price.unit_price == Decimal("4.48")
+    assert discounted.price.amount == Decimal("1.00")
+    assert discounted.price.previous == Decimal("1.19")
+    assert discounted.price.unit_price == Decimal("1.00")
     assert discounted.price.unit_price_unit == "L"
     assert discounted.price.reference == UnitPrice(
-        amount=Decimal("4.48"), unit=Unit.LITRE
+        amount=Decimal("1.00"), unit=Unit.LITRE
     )
-    assert discounted.price.discount_percentage == Decimal("25.04")
+    assert discounted.price.discount_percentage == Decimal("15.97")
     assert discounted.price.currency == "EUR"
 
 

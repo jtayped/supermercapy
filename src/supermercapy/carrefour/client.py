@@ -146,13 +146,16 @@ class Carrefour(BaseClient):
     stock figures and the sale-point directory come from the storefront
     itself, which sits behind cloudflare.
 
-    that gate is a user-agent check, so the default user agent here is a
-    browser string rather than supermercapy's own; replacing it with a library
-    user agent makes every storefront request fail with http 403. cold
-    requests are also only about three times in four reliable, so the first
-    storefront request of a session warms a cookie jar with one html fetch
-    and :meth:`_prime` renews it every twenty-five minutes. requests that
-    never touch the storefront never pay for a warm-up.
+    that gate refuses a library user agent with http 403, so the default user
+    agent here is a browser string rather than supermercapy's own. it can
+    refuse the default too, and every storefront method then raises
+    :class:`~supermercapy.BlockedError`, :meth:`from_postal_code` included.
+    searching, autocomplete and images keep working, and a known sale point
+    id binds through the constructor without a request.
+
+    the first storefront request of a session warms a cookie jar with one html
+    fetch and :meth:`_prime` renews it every twenty-five minutes. requests
+    that never touch the storefront never pay for a warm-up.
 
     a sale point changes both prices and assortment, exactly like mercadona's
     warehouse. bind one with :meth:`from_postal_code` or pick an id out of
@@ -519,10 +522,10 @@ class Carrefour(BaseClient):
         """warm a cloudflare session before the first storefront request.
 
         one html fetch sets ``session_id`` and ``__cf_bm`` on the connection
-        pool, which turns an occasional cold 403 into a reliable 200. the
-        cookie lives half an hour, so it is renewed every twenty-five
-        minutes, and requests to the search index or the static host skip the
-        warm-up entirely because neither is gated.
+        pool, which avoids an occasional cold 403 but not a firewall
+        block. the cookie lives half an hour, so it is renewed every
+        twenty-five minutes, and requests to the search index or the static
+        host skip the warm-up entirely because neither needs a warm session.
         """
 
         if not self._storefront_pending:
@@ -540,9 +543,9 @@ class Carrefour(BaseClient):
         """tell cloudflare's two 403 pages apart.
 
         a firewall rule and an interactive challenge share the status code and
-        differ only in the body. the challenge clears after a new session is
-        warmed, and the rule does not clear at all, so only the first is worth
-        a retry.
+        differ only in the body. the challenge can clear after a new session
+        is warmed, and the rule does not clear within a call, so only the
+        first is worth a retry.
         """
 
         if response.status_code == _FORBIDDEN:

@@ -65,7 +65,7 @@ from .._core.models import (
 from .._core.units import UnitReader
 
 PAGE_SIZE = 20
-"""the tiles one listing page holds; the storefront takes no size parameter."""
+"""the tiles a listing page nominally holds: real ones run one over or under."""
 
 DEFAULT_MIN_REQUEST_INTERVAL = 1.0
 """one second between request starts: a catalog walk is hundreds of pages."""
@@ -1016,7 +1016,8 @@ def _sliced(result: ResultT, *, page: int, skip: int, size: int | None) -> Resul
 
     the storefront serves pages of about twenty and takes no size, so a
     smaller page is a slice of one, and the cursor names the storefront page
-    and the rows of it already returned: ``"3"`` or ``"3:5"``.
+    and the rows of it already returned: ``"3"`` or ``"3:5"``. a ``size`` of
+    ``None`` takes every row left, however many the storefront served.
     """
 
     rows = result.products
@@ -1089,19 +1090,20 @@ class TapestryClient(BaseClient, Generic[ProductT, CategoryT, ResultT]):
         page_size: int | None = None,
         cursor: str | None = None,
     ) -> ResultT:
-        """search one page of products, twenty by default and at most.
+        """search one storefront page of products, or ``page_size`` rows of it.
 
-        the storefront serves pages of about twenty and takes no size, so a
-        smaller ``page_size`` is cut out of one storefront page, and walking it
-        asks for that page again until its rows run out. the cursor names the
-        storefront page and the rows already returned. the walk ends on the
-        first page that comes back empty, which costs one small extra request
-        at the end of :meth:`iter_search`. no total is published.
+        the storefront serves pages of about twenty and takes no size. without
+        a ``page_size`` the page comes back whole, even when it holds 21 rows.
+        a ``page_size``, twenty at most, is cut out of one storefront page, and
+        walking it asks for that page again until its rows run out. the cursor
+        names the storefront page and the rows already returned. the walk ends
+        on the first page that comes back empty, which costs one small extra
+        request at the end of :meth:`iter_search`. no total is published.
         """
 
         text = _validate_query(query)
         page, skip = _validate_cursor(cursor)
-        size = self._resolve_page_size(page_size)
+        size = None if page_size is None else self._resolve_page_size(page_size)
         data = self._fragment(
             SEARCH_FRAGMENT_PATH, {"q": text, "t:zoneid": ZONE_ID, "pageNumber": page}
         )

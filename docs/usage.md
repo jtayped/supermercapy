@@ -291,7 +291,7 @@ the string form works everywhere the enum does. a language changes the text a st
 
 ## download an image
 
-`download()` streams any `Photo` or image url to a local path.
+`download()` streams any `Photo` or image url to a local path. it writes the bytes the store serves and converts nothing, so a file named `.jpg` holds a png when the store serves one.
 
 ```python
 from supermercapy import Carrefour
